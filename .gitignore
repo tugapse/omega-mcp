@@ -3,6 +3,7 @@
 /.env.local
 /.env.local.php
 /.env.*.local
+/.phpunit.result.cache
 /phpunit.result.cache
 /.phpunit.cache/
 CLAUDE.md
