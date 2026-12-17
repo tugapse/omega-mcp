@@ -45,6 +45,8 @@ interface OmegaBackendInterface
 
     public function readAssetText(string $projectId, string $assetId): string;
 
+    public function readAssetBinary(string $projectId, string $assetId): string;
+
     /** @return array<string, mixed> */
     public function writeAssetText(string $projectId, string $assetId, string $text, ?string $expectedSha256 = null): array;
 

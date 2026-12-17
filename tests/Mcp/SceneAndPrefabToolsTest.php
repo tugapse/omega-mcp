@@ -138,6 +138,11 @@ final class StatefulMemoryBackend implements OmegaBackendInterface
         return $this->assets[$assetId]['content'];
     }
 
+    public function readAssetBinary(string $projectId, string $assetId): string
+    {
+        return $this->assets[$assetId]['content'];
+    }
+
     public function writeAssetText(string $projectId, string $assetId, string $text, ?string $expectedSha256 = null): array
     {
         $sha = hash('sha256', $text);

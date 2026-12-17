@@ -447,6 +447,18 @@ final class SceneDocument
         unset($this->data['objects'][$idx]['prefabIds'], $this->data['objects'][$idx]['prefabOverrides']);
     }
 
+    /**
+     * Applies an in-place mutation to a raw entity array (used by domain helpers such as TerrainHelper).
+     *
+     * @param callable(array<string, mixed>&): mixed $mutator
+     */
+    public function mutateEntity(string $entityIdentifier, callable $mutator): mixed
+    {
+        $idx = $this->findEntityIndex($entityIdentifier);
+
+        return $mutator($this->data['objects'][$idx]);
+    }
+
     /** Scans all entities for Texture objects and ensures they exist in scene.textureMaps. */
     public function syncTextureMaps(): void
     {

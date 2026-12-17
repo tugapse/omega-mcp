@@ -24,8 +24,9 @@ final class McpServerFactory
     {
         return Server::builder()
             ->setServerInfo('omega-mcp', '0.1.0')
+            ->setPaginationLimit(200)
             ->setContainer($this->container)
-            ->setDiscovery($this->projectDir.'/src', ['Mcp/Tool', 'Mcp/Resource'], cache: $this->cache)
+            ->setDiscovery($this->projectDir.'/src', ['Mcp/Tool', 'Mcp/Resource', 'Mcp/Prompt'], cache: $this->cache)
             ->build();
     }
 }
