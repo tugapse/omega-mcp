@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Mcp\Tool;
+
+use App\Backend\OmegaBackendInterface;
+use Mcp\Server\Capability\Attribute\McpTool;
+
+/** MCP tools for Omega projects and project templates. */
+final class ProjectTools
+{
+    public function __construct(
+        private readonly OmegaBackendInterface $backend,
+    ) {
+    }
+
+    /** @return list<array<string, mixed>> */
+    #[McpTool(name: 'template_list', description: 'List available Omega project templates (e.g., empty, sample, showcase).')]
+    public function listTemplates(): array
+    {
+        return $this->backend->listTemplates();
+    }
+
+    /** @return list<array<string, mixed>> */
+    #[McpTool(name: 'project_list', description: 'List projects owned by the authenticated user. Optionally filter by status ("active" or "archived").')]
+    public function listProjects(?string $status = null): array
+    {
+        $projects = $this->backend->listProjects();
+        if ($status !== null && $status !== '') {
+            $projects = array_values(array_filter($projects, static fn (array $p) => ($p['status'] ?? null) === $status));
+        }
+
+        return $projects;
+    }
+
+    /** @return array<string, mixed> */
+    #[McpTool(name: 'project_get', description: 'Get full metadata, settings, startScene, and stats for a project.')]
+    public function getProject(string $projectId): array
+    {
+        return $this->backend->getProject($projectId);
+    }
+
+    /** @return array<string, mixed> */
+    #[McpTool(name: 'project_create', description: 'Create a new Omega project, optionally from a template ("empty", "sample", "showcase").')]
+    public function createProject(
+        string $name,
+        ?string $description = null,
+        ?string $template = null,
+        ?string $version = null,
+        ?string $environment = null,
+    ): array {
+        $payload = ['name' => $name];
+        if ($description !== null) {
+            $payload['description'] = $description;
+        }
+        if ($template !== null) {
+            $payload['template'] = $template;
+        }
+        $settings = array_filter(['version' => $version, 'environment' => $environment], static fn ($v) => $v !== null);
+        if ($settings !== []) {
+            $payload['settings'] = $settings;
+        }
+
+        return $this->backend->createProject($payload);
+    }
+
+    /** @return array<string, mixed> */
+    #[McpTool(name: 'project_update', description: 'Update project metadata, status ("active"|"archived"), version, environment, or startScene UUID (pass empty string to clear startScene).')]
+    public function updateProject(
+        string $projectId,
+        ?string $name = null,
+        ?string $description = null,
+        ?string $status = null,
+        ?string $startScene = null,
+        ?string $version = null,
+        ?string $environment = null,
+    ): array {
+        $payload = [];
+        if ($name !== null) {
+            $payload['name'] = $name;
+        }
+        if ($description !== null) {
+            $payload['description'] = $description;
+        }
+        if ($status !== null) {
+            $payload['status'] = $status;
+        }
+        $settings = [];
+        if ($version !== null) {
+            $settings['version'] = $version;
+        }
+        if ($environment !== null) {
+            $settings['environment'] = $environment;
+        }
+        if ($startScene !== null) {
+            $settings['startScene'] = $startScene === '' ? null : $startScene;
+        }
+        if ($settings !== []) {
+            $payload['settings'] = $settings;
+        }
+
+        return $this->backend->updateProject($projectId, $payload);
+    }
+
+    /** @return array<string, mixed> */
+    #[McpTool(name: 'project_duplicate', description: 'Duplicate a project with fresh UUIDs and rewritten asset:// references.')]
+    public function duplicateProject(string $projectId, ?string $name = null): array
+    {
+        return $this->backend->duplicateProject($projectId, $name);
+    }
+
+    /** @return array<string, mixed> */
+    #[McpTool(name: 'project_delete', description: 'Permanently delete a project and all its files. Requires confirm=true and exact confirmName matching the project name.')]
+    public function deleteProject(string $projectId, bool $confirm = false, string $confirmName = ''): array
+    {
+        if (!$confirm) {
+            throw new \InvalidArgumentException('Refusing to delete project without confirm=true.');
+        }
+        $project = $this->backend->getProject($projectId);
+        if (($project['name'] ?? '') !== $confirmName) {
+            throw new \InvalidArgumentException('confirmName does not match the project name.');
+        }
+
+        return $this->backend->deleteProject($projectId);
+    }
+
+    /** @return array<string, mixed> */
+    #[McpTool(name: 'project_revision', description: 'Get the lightweight revision stamp of a project to check for recent changes.')]
+    public function getProjectRevision(string $projectId): array
+    {
+        return $this->backend->getProjectRevision($projectId);
+    }
+}

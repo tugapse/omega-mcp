@@ -1,0 +1,33 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Backend/BackendException.php'
+
+    App\Backend\OmegaBackendInterface: '@App\Backend\HttpApiBackend'
+
+    # Public services so mcp/sdk and CLI entrypoints can resolve them via the PSR-11 container.
+    App\Auth\TokenContext:
+        public: true
+
+    App\Mcp\McpServerFactory:
+        public: true
+
+    App\Mcp\Tool\:
+        resource: '../src/Mcp/Tool/'
+        public: true
+
+    App\Mcp\Resource\:
+        resource: '../src/Mcp/Resource/'
+        public: true
+
+when@test:
+    services:
+        App\Backend\OmegaBackendInterface:
+            alias: App\Backend\HttpApiBackend
+            public: true
