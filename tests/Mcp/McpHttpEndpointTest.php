@@ -197,6 +197,11 @@ final class InMemoryFakeBackend implements OmegaBackendInterface
         return "export class Game {}\n";
     }
 
+    public function readAssetBinary(string $projectId, string $assetId): string
+    {
+        return '';
+    }
+
     public function writeAssetText(string $projectId, string $assetId, string $text, ?string $expectedSha256 = null): array
     {
         if ($expectedSha256 !== null && $expectedSha256 !== 'sha-ts') {

@@ -26,6 +26,10 @@ services:
         resource: '../src/Mcp/Resource/'
         public: true
 
+    App\Mcp\Prompt\:
+        resource: '../src/Mcp/Prompt/'
+        public: true
+
 when@test:
     services:
         App\Backend\OmegaBackendInterface:

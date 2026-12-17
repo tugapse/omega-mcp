@@ -85,6 +85,13 @@ final class HttpApiBackend implements OmegaBackendInterface
         return $response->getContent(false);
     }
 
+    public function readAssetBinary(string $projectId, string $assetId): string
+    {
+        $response = $this->rawRequest('GET', "/projects/$projectId/assets/$assetId");
+
+        return $response->getContent(false);
+    }
+
     public function writeAssetText(string $projectId, string $assetId, string $text, ?string $expectedSha256 = null): array
     {
         if ($expectedSha256 !== null && $expectedSha256 !== '') {
