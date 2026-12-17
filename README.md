@@ -48,9 +48,11 @@ If your client does not use interactive OAuth, pass a Personal Access Token (`om
 }
 ```
 
-### 3. Local `stdio` Mode (CLI)
+### 3. Local `stdio` Mode (CLI or Docker)
 
-You can also run `omega-mcp` locally over `stdio` against a local or remote `omega-api`:
+You can also run `omega-mcp` locally over `stdio` against a local or remote `omega-api`.
+
+With PHP installed locally:
 
 ```json
 {
@@ -67,15 +69,63 @@ You can also run `omega-mcp` locally over `stdio` against a local or remote `ome
 }
 ```
 
+Or via Docker (no local PHP required):
+
+```json
+{
+  "mcpServers": {
+    "omega-local-docker": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f", "/path/to/omega-mcp/docker-compose.yml",
+        "run", "--rm", "-T", "--no-deps",
+        "-e", "OMEGA_API_BASE_URL=http://host.docker.internal:8080/api",
+        "-e", "OMEGA_MCP_TOKEN=omg_pat_your_token_here",
+        "app", "php", "bin/omega-mcp"
+      ]
+    }
+  }
+}
+```
+
 ## Local Development
 
-### With Docker
+### Running with Docker (No Local PHP Required)
+
+1. Build the PHP 8.5 image and install Composer dependencies inside the container:
 
 ```bash
-composer install --no-scripts
+docker compose build
+docker compose run --rm --no-deps app composer install --no-interaction --no-scripts
+```
+
+2. Start the MCP server (`nginx` + `php-fpm` on port `8081` by default, talking to `omega-api` on `http://host.docker.internal:8080/api`):
+
+```bash
 docker compose up -d
-# MCP endpoint: http://127.0.0.1:8081/mcp
-# Health check: http://127.0.0.1:8081/mcp/health
+```
+
+To point at a different `omega-api` URL or port:
+
+```bash
+OMEGA_MCP_PORT=8081 \
+OMEGA_API_BASE_URL=http://host.docker.internal:8080/api \
+OMEGA_PUBLIC_ORIGIN=http://127.0.0.1:8081 \
+docker compose up -d
+```
+
+3. Verify the server is healthy:
+
+```bash
+curl -s http://127.0.0.1:8081/mcp/health
+curl -s http://127.0.0.1:8081/.well-known/oauth-protected-resource
+```
+
+4. Stop the stack when done:
+
+```bash
+docker compose down
 ```
 
 ### Configuration (`.env.local`)
@@ -84,11 +134,20 @@ docker compose up -d
 |---|---|---|
 | `APP_ENV` | `dev` | `dev` or `prod` |
 | `APP_SECRET` | `change-me-in-env-local` | Symfony application secret |
-| `OMEGA_API_BASE_URL` | `http://127.0.0.1:8080/api` | Base URL of `omega-api` |
+| `OMEGA_API_BASE_URL` | `http://127.0.0.1:8080/api` | Base URL of `omega-api` (`http://host.docker.internal:8080/api` in Docker) |
 | `OMEGA_PUBLIC_ORIGIN` | `http://127.0.0.1:8080` | Public origin advertised in OAuth metadata & `WWW-Authenticate` |
 | `OMEGA_MCP_TOKEN` | *(empty)* | Bearer token used by `bin/omega-mcp` (`stdio` mode only) |
+| `OMEGA_MCP_PORT` | `8081` | Host port exposed by `docker-compose.yml` |
 
 ### Running Tests
+
+With Docker:
+
+```bash
+docker compose run --rm --no-deps app php vendor/bin/phpunit
+```
+
+Or with local PHP 8.2+:
 
 ```bash
 php vendor/bin/phpunit
