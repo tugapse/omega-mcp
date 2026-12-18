@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-18)
+
+### Fixed
+
+- Prevented Docker Compose from inheriting `127.0.0.1:8080` from Symfony's `.env` for `OMEGA_API_BASE_URL` by using `OMEGA_DOCKER_API_BASE_URL` (defaulting to `http://host.docker.internal:8080/api`).
+
 ## 0.1.1 (2026-12-18)
 
 ### Fixed

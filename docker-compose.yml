@@ -8,8 +8,8 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-dev}
       APP_SECRET: ${APP_SECRET:-local-dev-secret}
-      OMEGA_API_BASE_URL: ${OMEGA_API_BASE_URL:-http://host.docker.internal:8080/api}
-      OMEGA_PUBLIC_ORIGIN: ${OMEGA_PUBLIC_ORIGIN:-http://127.0.0.1:8081}
+      OMEGA_API_BASE_URL: ${OMEGA_DOCKER_API_BASE_URL:-http://host.docker.internal:8080/api}
+      OMEGA_PUBLIC_ORIGIN: ${OMEGA_DOCKER_PUBLIC_ORIGIN:-http://127.0.0.1:8081}
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
