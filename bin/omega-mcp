@@ -1,0 +1,29 @@
+#!/usr/bin/env php
+<?php
+
+use App\Auth\TokenContext;
+use App\Kernel;
+use App\Mcp\McpServerFactory;
+use Mcp\Server\Transport\StdioTransport;
+use Symfony\Component\Dotenv\Dotenv;
+
+require dirname(__DIR__).'/vendor/autoload.php';
+
+if (file_exists(dirname(__DIR__).'/.env')) {
+    (new Dotenv())->bootEnv(dirname(__DIR__).'/.env');
+}
+
+$env = $_SERVER['APP_ENV'] ?? 'prod';
+$debug = (bool) ($_SERVER['APP_DEBUG'] ?? false);
+
+$kernel = new Kernel($env, $debug);
+$kernel->boot();
+
+$container = $kernel->getContainer();
+/** @var TokenContext $tokenContext */
+$tokenContext = $container->get(TokenContext::class);
+$tokenContext->set((string) ($_SERVER['OMEGA_MCP_TOKEN'] ?? getenv('OMEGA_MCP_TOKEN') ?: ''));
+
+/** @var McpServerFactory $factory */
+$factory = $container->get(McpServerFactory::class);
+$factory->create()->run(new StdioTransport());

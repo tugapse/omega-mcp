@@ -1,0 +1,24 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    volumes:
+      - .:/app
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      APP_SECRET: ${APP_SECRET:-local-dev-secret}
+      OMEGA_API_BASE_URL: ${OMEGA_API_BASE_URL:-http://host.docker.internal:8080/api}
+      OMEGA_PUBLIC_ORIGIN: ${OMEGA_PUBLIC_ORIGIN:-http://127.0.0.1:8081}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "${OMEGA_MCP_PORT:-8081}:80"
+    volumes:
+      - .:/app:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app

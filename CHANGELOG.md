@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0 (2026-12-18)
+
+### Added
+
+- Stateless PHP 8.5 / Symfony 7.4 MCP server using `mcp/sdk` v0.10 over Streamable HTTP (`POST /mcp`) and CLI `stdio` (`bin/omega-mcp`).
+- RFC 9728 OAuth 2.0 Protected Resource Metadata (`/.well-known/oauth-protected-resource`), `401 WWW-Authenticate` OAuth challenge, and `/mcp/health` endpoint.
+- `HttpApiBackend` (behind `OmegaBackendInterface`) forwarding Bearer tokens to `omega-api` with `expectedSha256` optimistic conflict checks.
+- 63 MCP tools across projects, templates, assets, folders, trash, TypeScript scripts, scenes, entities, 10 geometric primitives, built-in and custom behaviours, prefabs (with FNV-1a `prefabHash`), terrain/biomes/caves/`.relief` recipes, `.prop` recipes and `.prop.bin` (`OPRP` v1) inspection, 3D audio (`Build/sound.json`), and game build closure/reference audit (`Build/settings.json`).
+- 3 MCP resources (`omega://projects`, `omega://docs/scripting-rules`, `omega://docs/behaviours`) and 3 MCP prompts (`write_omega_behaviour`, `build_scene_from_brief`, `audit_omega_project`).
+- Docker dev stack, shared-hosting and Nginx deployment templates, GitHub Actions CI workflow, and full tools reference documentation.
