@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (2026-12-18)
+
+### Fixed
+
+- Removed redundant `docker-php-ext-install intl opcache` from `docker/php/Dockerfile` (`opcache` is built-in in PHP 8.5, which caused the Docker build to fail).
+
 ## 0.1.0 (2026-12-18)
 
 ### Added
