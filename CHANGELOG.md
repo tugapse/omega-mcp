@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 (2026-12-26)
+
+### Removed
+
+- OAuth metadata: the old `scenes:write` and `scripts:write` scopes, which the API no longer has.
+
 ## 0.1.2 (2026-12-18)
 
 ### Fixed
