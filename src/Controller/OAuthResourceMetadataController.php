@@ -33,8 +33,6 @@ final class OAuthResourceMetadataController
                 'projects:delete',
                 'assets:read',
                 'assets:write',
-                'scenes:write',
-                'scripts:write',
             ],
         ]);
     }
