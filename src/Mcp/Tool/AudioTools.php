@@ -4,20 +4,23 @@ namespace Omega\Mcp\Mcp\Tool;
 
 use Omega\Mcp\Backend\OmegaBackendInterface;
 use Omega\Mcp\Domain\Audio\SoundSettingsDocument;
-use Omega\Mcp\Domain\Behaviour\BehaviourFactory;
-use Omega\Mcp\Domain\Scene\SceneDocument;
-use Mcp\Server\Capability\Attribute\McpTool;
+use Omega\Mcp\Domain\Scene\SceneOperations;
+use Omega\Mcp\Mcp\EditsScenes;
+use Omega\Mcp\Mcp\Attribute\EditTool;
+use Omega\Mcp\Mcp\Attribute\ReadTool;
 
 /** MCP tools for Build/sound.json project sound settings and 3D AudioEmitterBehaviour configuration. */
 final class AudioTools
 {
+    use EditsScenes;
+
     public function __construct(
         private readonly OmegaBackendInterface $backend,
     ) {
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'sound_settings_get', description: 'Read Build/sound.json project sound settings (volumes, maxVoices, filter presets), or defaults if not created yet.')]
+    #[ReadTool(name: 'sound_settings_get', description: 'Read Build/sound.json project sound settings (volumes, maxVoices, filter presets), or defaults if not created yet.')]
     public function getSoundSettings(string $projectId): array
     {
         $asset = $this->findSoundAsset($projectId);
@@ -44,7 +47,7 @@ final class AudioTools
      * @param array<string, mixed> $settings Fields: master (0..1), sfx/music/synth (0..2), maxVoices (1..128), presets ([{name, filters[]}])
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'sound_settings_update', description: 'Create or update Build/sound.json project sound settings and audio filter presets.')]
+    #[EditTool(name: 'sound_settings_update', description: 'Create or update Build/sound.json project sound settings and audio filter presets.')]
     public function updateSoundSettings(
         string $projectId,
         array $settings,
@@ -71,7 +74,7 @@ final class AudioTools
      * @param array<string, mixed> $config AudioEmitterBehaviour options: clips ([{name, uri}]), volume, pitch, loop, playOnStart, bus, spatial, minDistance, maxDistance, rolloff, cone, reverb, filters
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'audio_emitter_configure', description: 'Add or update an AudioEmitterBehaviour on an entity in a scene with typed 3D audio and filter settings.')]
+    #[EditTool(name: 'audio_emitter_configure', description: 'Add or update an AudioEmitterBehaviour on an entity in a scene with typed 3D audio and filter settings. On an existing one, only the settings given change.')]
     public function configureAudioEmitter(
         string $projectId,
         string $sceneAssetId,
@@ -79,27 +82,7 @@ final class AudioTools
         array $config,
         ?string $expectedSha256 = null,
     ): array {
-        $scene = SceneDocument::fromJson($this->backend->readAssetText($projectId, $sceneAssetId));
-        $behaviour = BehaviourFactory::create('AudioEmitterBehaviour', $config);
-
-        $scene->mutateEntity($entity, static function (array &$e) use ($behaviour): void {
-            foreach ($e['behaviours'] ?? [] as $i => $b) {
-                if (($b['className'] ?? null) === 'AudioEmitterBehaviour') {
-                    $behaviour['uuid'] = $b['uuid'];
-                    $e['behaviours'][$i] = $behaviour;
-
-                    return;
-                }
-            }
-            $e['behaviours'][] = $behaviour;
-        });
-
-        $saved = $this->backend->writeAssetText($projectId, $sceneAssetId, $scene->toJson(), $expectedSha256);
-
-        return [
-            'sha256' => $saved['sha256'] ?? null,
-            'behaviour' => $behaviour,
-        ];
+        return $this->editScene($projectId, $sceneAssetId, $expectedSha256, static fn (SceneOperations $scene) => $scene->addOrUpdateBehaviour($entity, 'AudioEmitterBehaviour', $config));
     }
 
     /** @return array<string, mixed>|null */

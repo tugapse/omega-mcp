@@ -2,6 +2,9 @@
 
 namespace Omega\Mcp\Domain\Project;
 
+use Omega\Mcp\Schema\EngineJson;
+use Omega\Mcp\Schema\ValueShape;
+
 /**
  * Pure domain model for Omega Editor Settings/Project.project (format: "omega.project", version: 1).
  */
@@ -15,7 +18,7 @@ final class ProjectSettingsDocument
     private array $envelope;
 
     /** @param array<string, mixed> $envelope */
-    private function __construct(array $envelope)
+    private function __construct(array $envelope, private readonly EngineJson $json = new EngineJson())
     {
         if (($envelope['format'] ?? null) !== self::FORMAT) {
             throw new \InvalidArgumentException('Invalid .project document: expected format "omega.project".');
@@ -46,16 +49,9 @@ final class ProjectSettingsDocument
 
     public static function fromJson(string $json): self
     {
-        try {
-            $decoded = json_decode($json, true, 128, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw new \InvalidArgumentException('Invalid .project JSON: '.$e->getMessage(), 0, $e);
-        }
-        if (!is_array($decoded)) {
-            throw new \InvalidArgumentException('.project document must be a JSON object.');
-        }
+        $reader = new EngineJson();
 
-        return new self($decoded);
+        return new self($reader->decode($json, '.project'), $reader);
     }
 
     /** @param array<string, mixed> $patch */
@@ -63,6 +59,7 @@ final class ProjectSettingsDocument
     {
         $data = is_array($this->envelope['data'] ?? null) ? $this->envelope['data'] : [];
         foreach ($patch as $key => $value) {
+            $value = ValueShape::fit($data[$key] ?? null, $value, (string) $key);
             if (is_array($value) && isset($data[$key]) && is_array($data[$key]) && !array_is_list($value)) {
                 $data[$key] = array_replace_recursive($data[$key], $value);
             } else {
@@ -80,6 +77,6 @@ final class ProjectSettingsDocument
 
     public function toJson(): string
     {
-        return json_encode($this->envelope, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        return $this->json->encode($this->envelope, pretty: true);
     }
 }

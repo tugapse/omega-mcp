@@ -8,6 +8,10 @@ services:
         exclude:
             - '../src/Kernel.php'
             - '../src/Backend/BackendException.php'
+            - '../src/Mcp/ToolAnswers.php'
+            - '../src/Mcp/Attribute/'
+            - '../src/Domain/'
+            - '../src/Schema/'
 
     Omega\Mcp\Backend\OmegaBackendInterface: '@Omega\Mcp\Backend\HttpApiBackend'
 

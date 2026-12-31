@@ -2,7 +2,10 @@
 
 namespace Omega\Mcp\Domain\Scene;
 
+use Omega\Mcp\Schema\EngineJson;
 use Omega\Mcp\Schema\EngineValueFactory;
+use Omega\Mcp\Schema\KnownFields;
+use Omega\Mcp\Schema\ValueShape;
 
 /**
  * Pure domain model for an Omega Engine .scene JSON document.
@@ -15,7 +18,7 @@ final class SceneDocument
     private array $data;
 
     /** @param array<string, mixed> $data */
-    private function __construct(array $data)
+    private function __construct(array $data, private readonly EngineJson $json = new EngineJson())
     {
         $this->data = $data;
         $this->data['objects'] = array_values((array) ($this->data['objects'] ?? []));
@@ -45,32 +48,16 @@ final class SceneDocument
 
     public static function fromJson(string $json): self
     {
-        try {
-            $decoded = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw new \InvalidArgumentException('Invalid scene JSON: '.$e->getMessage(), 0, $e);
-        }
-        if (!is_array($decoded)) {
-            throw new \InvalidArgumentException('Scene JSON must be an object.');
-        }
+        $reader = new EngineJson();
 
-        return new self($decoded);
+        return new self($reader->decode($json, 'scene'), $reader);
     }
 
     public function toJson(): string
     {
         $this->syncTextureMaps();
 
-        $out = $this->data;
-        // SceneManager calls Object.values(meshMaps) -> empty maps MUST serialize as {} not [].
-        if ($out['meshMaps'] === []) {
-            $out['meshMaps'] = new \stdClass();
-        }
-        if ($out['textureMaps'] === []) {
-            $out['textureMaps'] = new \stdClass();
-        }
-
-        return json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        return $this->json->encode($this->data);
     }
 
     /** @return array<string, mixed> */
@@ -94,6 +81,7 @@ final class SceneDocument
             }
         }
 
+        $children = array_count_values(array_filter(array_map(static fn (array $e) => $e['transform']['parent'] ?? null, $this->data['objects']), is_string(...)));
         $nodes = [];
         $lights = $cameras = $terrains = 0;
         foreach ($this->data['objects'] as $entity) {
@@ -120,6 +108,7 @@ final class SceneDocument
                 'parentEntityUuid' => is_string($parentT) ? ($byTransform[$parentT] ?? null) : null,
                 'position' => $entity['transform']['position'] ?? [0, 0, 0],
                 'behaviours' => $behaviours,
+                'children' => $children[$entity['transform']['uuid'] ?? ''] ?? 0,
                 'prefabUri' => ($entity['prefabUri'] ?? '') !== '' ? $entity['prefabUri'] : null,
             ];
         }
@@ -154,30 +143,46 @@ final class SceneDocument
             return $entity;
         }
 
-        foreach ($entity['behaviours'] ?? [] as $bi => $b) {
-            if (($b['className'] ?? '') === 'TerrainBehaviour' && isset($b['chunks']) && is_array($b['chunks'])) {
-                $entity['behaviours'][$bi]['chunks'] = array_map(static fn (array $c) => [
-                    'cx' => $c['cx'] ?? 0,
-                    'cz' => $c['cz'] ?? 0,
-                    'hasHeights' => isset($c['heights']),
-                    'hasSplat' => isset($c['splat']),
-                    'hasHoles' => isset($c['holes']),
-                    'hasPlants' => isset($c['plants']),
-                    'hasPlantKinds' => isset($c['plantKinds']),
-                    'biome' => $c['biome'] ?? null,
-                ], $b['chunks']);
-            } elseif (($b['className'] ?? '') === 'MeshRendererBehaviour' && isset($b['mesh']['meshData']['vertices'])) {
-                $md = $b['mesh']['meshData'];
-                $entity['behaviours'][$bi]['mesh'] = [
-                    'uuid' => $b['mesh']['uuid'] ?? null,
-                    'meshDataUuid' => $md['uuid'] ?? null,
-                    'vertexCount' => is_array($md['vertices']) ? count($md['vertices']) : 0,
-                    'triangleCount' => is_array($md['indices'] ?? null) ? intdiv(count($md['indices']), 3) : 0,
-                ];
-            }
-        }
+        $entity['behaviours'] = array_map(self::withoutBuffers(...), $entity['behaviours'] ?? []);
 
         return $entity;
+    }
+
+    /**
+     * A behaviour as a client should see it: counts in place of mesh and terrain data.
+     *
+     * @param array<string, mixed> $behaviour
+     * @return array<string, mixed>
+     */
+    public static function withoutBuffers(array $behaviour): array
+    {
+        if (($behaviour['className'] ?? '') === 'TerrainBehaviour' && is_array($behaviour['chunks'] ?? null)) {
+            $behaviour['chunks'] = array_map(static fn (array $c) => [
+                'cx' => $c['cx'] ?? 0,
+                'cz' => $c['cz'] ?? 0,
+                'hasHeights' => isset($c['heights']),
+                'hasSplat' => isset($c['splat']),
+                'hasHoles' => isset($c['holes']),
+                'hasPlants' => isset($c['plants']),
+                'hasPlantKinds' => isset($c['plantKinds']),
+                'biome' => $c['biome'] ?? null,
+            ], $behaviour['chunks']);
+        } elseif (isset($behaviour['mesh']['meshData']['vertices'])) {
+            $data = $behaviour['mesh']['meshData'];
+            $behaviour['mesh'] = [
+                'uuid' => $behaviour['mesh']['uuid'] ?? null,
+                'meshDataUuid' => $data['uuid'] ?? null,
+                'vertexCount' => is_array($data['vertices']) ? count($data['vertices']) : 0,
+                'triangleCount' => is_array($data['indices'] ?? null) ? intdiv(count($data['indices']), 3) : 0,
+            ];
+        }
+
+        return $behaviour;
+    }
+
+    public function entityUuid(string $entityIdentifier): string
+    {
+        return (string) $this->data['objects'][$this->findEntityIndex($entityIdentifier)]['uuid'];
     }
 
     public function getTransformUuidForEntity(string $entityIdentifier): string
@@ -209,43 +214,9 @@ final class SceneDocument
     public function updateEntity(string $identifier, array $updates): array
     {
         $idx = $this->findEntityIndex($identifier);
-        $entity = &$this->data['objects'][$idx];
+        $this->data['objects'][$idx] = EntityPatch::apply($this->data['objects'][$idx], $updates);
 
-        foreach (['name', 'active', 'show', 'tag', 'updateInEditor'] as $field) {
-            if (array_key_exists($field, $updates) && $updates[$field] !== null) {
-                $entity[$field] = $updates[$field];
-            }
-        }
-        foreach (['position', 'rotation', 'scale'] as $tField) {
-            if (isset($updates[$tField]) && is_array($updates[$tField])) {
-                $entity['transform'][$tField] = [
-                    (float) ($updates[$tField][0] ?? 0.0),
-                    (float) ($updates[$tField][1] ?? 0.0),
-                    (float) ($updates[$tField][2] ?? 0.0),
-                ];
-            }
-        }
-        // Camera/Light-specific updates
-        foreach (['isMain', 'fieldOfView', 'nearPlane', 'farPlane', 'orthoSize', 'cameraType', 'drawSkybox', 'postProcessing', 'castShadows', 'range', 'shadowStrength', 'invertLightDirection'] as $extra) {
-            if (array_key_exists($extra, $updates) && $updates[$extra] !== null && array_key_exists($extra, $entity)) {
-                $entity[$extra] = $updates[$extra];
-            }
-        }
-        if (array_key_exists('background', $updates) && array_key_exists('background', $entity)) {
-            $entity['background'] = is_array($updates['background'])
-                ? [
-                    (float) ($updates['background'][0] ?? 0.0),
-                    (float) ($updates['background'][1] ?? 0.0),
-                    (float) ($updates['background'][2] ?? 0.0),
-                    (float) ($updates['background'][3] ?? 1.0),
-                ]
-                : null;
-        }
-        if (isset($updates['color']) && is_array($updates['color']) && array_key_exists('color', $entity)) {
-            $entity['color'] = EngineValueFactory::normalizeColor($updates['color']);
-        }
-
-        return $this->getEntity((string) $entity['uuid']);
+        return $this->getEntity((string) $this->data['objects'][$idx]['uuid']);
     }
 
     /** Reparents an entity by updating transform.parent to the new parent's Transform UUID (prevents cycles). */
@@ -313,24 +284,43 @@ final class SceneDocument
             $clones[] = $clone;
         }
 
-        foreach ($clones as &$clone) {
-            $parent = $clone['transform']['parent'] ?? null;
-            if (is_string($parent) && isset($uuidMap[$parent])) {
-                $clone['transform']['parent'] = $uuidMap[$parent];
-            }
-            $this->data['objects'][] = $clone;
+        // Parents, bones, prefab ids and entity fields of the copy point at the copy.
+        foreach ($clones as $clone) {
+            $this->data['objects'][] = self::remap($clone, $uuidMap);
         }
-        unset($clone);
 
         return $this->getEntity($uuidMap[$rootUuid]);
     }
 
-    /** @return list<string> deleted entity UUIDs */
+    /**
+     * @param array<mixed>          $node
+     * @param array<string, string> $uuids old => new
+     * @return array<mixed>
+     */
+    private static function remap(array $node, array $uuids): array
+    {
+        foreach ($node as $key => $value) {
+            if (is_array($value)) {
+                if ($key !== 'meshData') {
+                    $node[$key] = self::remap($value, $uuids);
+                }
+            } elseif (is_string($value) && isset($uuids[$value])) {
+                $node[$key] = $uuids[$value];
+            }
+        }
+
+        return $node;
+    }
+
+    /** @return list<string> deleted entity UUIDs; children that stay go to the parent of what was deleted */
     public function deleteEntity(string $identifier, bool $includeDescendants = true): array
     {
         $idx = $this->findEntityIndex($identifier);
         $rootUuid = (string) $this->data['objects'][$idx]['uuid'];
         $toRemove = $includeDescendants ? $this->collectSubtreeEntityUuids($rootUuid) : [$rootUuid];
+        if (!$includeDescendants) {
+            $this->handOverChildren($this->data['objects'][$idx]['transform']);
+        }
 
         $this->data['objects'] = array_values(array_filter(
             $this->data['objects'],
@@ -340,6 +330,20 @@ final class SceneDocument
         $this->pruneOrphanMeshMaps();
 
         return $toRemove;
+    }
+
+    /** @param array<string, mixed> $from transform of an entity that goes away */
+    private function handOverChildren(array $from): void
+    {
+        foreach ($this->data['objects'] as $i => $entity) {
+            if (($entity['transform']['parent'] ?? null) !== ($from['uuid'] ?? '')) {
+                continue;
+            }
+            unset($this->data['objects'][$i]['transform']['parent']);
+            if (($from['parent'] ?? '') !== '') {
+                $this->data['objects'][$i]['transform']['parent'] = $from['parent'];
+            }
+        }
     }
 
     /**
@@ -360,24 +364,52 @@ final class SceneDocument
      */
     public function updateBehaviour(string $entityIdentifier, string $behaviourIdentifier, array $patch): array
     {
-        $eIdx = $this->findEntityIndex($entityIdentifier);
-        $behaviours = &$this->data['objects'][$eIdx]['behaviours'];
-
-        foreach ($behaviours as $bi => $b) {
-            if (($b['uuid'] ?? null) === $behaviourIdentifier || ($b['className'] ?? null) === $behaviourIdentifier) {
-                $protected = ['type', 'className', 'uuid'];
-                foreach ($patch as $k => $v) {
-                    if (in_array($k, $protected, true)) {
-                        continue;
-                    }
-                    $behaviours[$bi][$k] = $v;
-                }
-
-                return $behaviours[$bi];
-            }
+        [$eIdx, $bIdx] = $this->findBehaviour($entityIdentifier, $behaviourIdentifier);
+        $behaviour = $this->data['objects'][$eIdx]['behaviours'][$bIdx];
+        foreach (array_diff_key($patch, ['type' => 0, 'className' => 0, 'uuid' => 0]) as $field => $value) {
+            $behaviour[$field] = ValueShape::fit($behaviour[$field] ?? null, $value, (string) $field);
         }
 
-        throw new \InvalidArgumentException("Behaviour '$behaviourIdentifier' not found on entity.");
+        return $this->data['objects'][$eIdx]['behaviours'][$bIdx] = $behaviour;
+    }
+
+    public function hasBehaviour(string $entityIdentifier, string $className): bool
+    {
+        $behaviours = $this->data['objects'][$this->findEntityIndex($entityIdentifier)]['behaviours'] ?? [];
+
+        return in_array($className, array_column($behaviours, 'className'), true);
+    }
+
+    /** @return array<string, mixed> */
+    public function behaviour(string $entityIdentifier, string $behaviourIdentifier): array
+    {
+        [$eIdx, $bIdx] = $this->findBehaviour($entityIdentifier, $behaviourIdentifier);
+
+        return $this->data['objects'][$eIdx]['behaviours'][$bIdx];
+    }
+
+    /** @return array{0: int, 1: int} index of the entity and of its behaviour, by uuid or by a class it has only once */
+    private function findBehaviour(string $entityIdentifier, string $behaviourIdentifier): array
+    {
+        $eIdx = $this->findEntityIndex($entityIdentifier);
+        $behaviours = $this->data['objects'][$eIdx]['behaviours'] ?? [];
+        $sameClass = [];
+        foreach ($behaviours as $i => $b) {
+            if (($b['uuid'] ?? null) === $behaviourIdentifier) {
+                return [$eIdx, $i];
+            }
+            if (($b['className'] ?? null) === $behaviourIdentifier) {
+                $sameClass[] = $i;
+            }
+        }
+        if (count($sameClass) === 1) {
+            return [$eIdx, $sameClass[0]];
+        }
+        if ($sameClass !== []) {
+            throw new \InvalidArgumentException("The entity has more than one $behaviourIdentifier; use the uuid of one: ".implode(', ', array_map(static fn (int $i) => (string) ($behaviours[$i]['uuid'] ?? ''), $sameClass)).'.');
+        }
+
+        throw new \InvalidArgumentException("Behaviour '$behaviourIdentifier' not found on entity '$entityIdentifier'. It has: ".(implode(', ', array_map(static fn (array $b) => (string) ($b['className'] ?? ''), $behaviours)) ?: 'none').'.');
     }
 
     public function removeBehaviour(string $entityIdentifier, string $behaviourIdentifier): bool
@@ -402,26 +434,29 @@ final class SceneDocument
     {
         if ($renderSettings !== null) {
             $this->data['renderPipeline'] ??= EngineValueFactory::renderPipeline();
-            $settings = &$this->data['renderPipeline']['settings'];
-            foreach ($renderSettings as $key => $val) {
-                if (isset($settings[$key]) && is_array($settings[$key]) && ($settings[$key]['className'] ?? null) === 'Range') {
-                    $settings[$key]['value'] = (float) $val;
-                } else {
-                    $settings[$key] = $val;
-                }
-            }
+            $settings = [...EngineValueFactory::renderPipeline()['settings'], ...($this->data['renderPipeline']['settings'] ?? [])];
+            $this->data['renderPipeline']['settings'] = self::changeKnown($settings, $renderSettings, 'renderSettings');
         }
 
         if ($fogSettings !== null) {
             $this->data['sceneFog'] ??= EngineValueFactory::sceneFog();
-            foreach ($fogSettings as $key => $val) {
-                if ($key === 'color' && is_array($val)) {
-                    $this->data['sceneFog']['color'] = EngineValueFactory::normalizeColor($val);
-                } else {
-                    $this->data['sceneFog'][$key] = $val;
-                }
-            }
+            $this->data['sceneFog'] = self::changeKnown([...EngineValueFactory::sceneFog(), ...$this->data['sceneFog']], $fogSettings, 'fogSettings');
         }
+    }
+
+    /**
+     * @param array<string, mixed> $settings
+     * @param array<string, mixed> $changes
+     * @return array<string, mixed>
+     */
+    private static function changeKnown(array $settings, array $changes, string $what): array
+    {
+        KnownFields::require($changes, array_values(array_diff(array_keys($settings), ['type', 'name', 'className', 'uuid'])), $what);
+        foreach ($changes as $name => $value) {
+            $settings[$name] = ValueShape::fit($settings[$name], $value, $name);
+        }
+
+        return $settings;
     }
 
     /**
@@ -549,14 +584,40 @@ final class SceneDocument
         }
     }
 
+    /** By uuid, or by a name that only one entity has. */
     private function findEntityIndex(string $identifier): int
     {
+        $sameName = [];
         foreach ($this->data['objects'] as $i => $entity) {
-            if (($entity['uuid'] ?? null) === $identifier || ($entity['name'] ?? null) === $identifier) {
+            if (($entity['uuid'] ?? null) === $identifier) {
                 return $i;
             }
+            if (($entity['name'] ?? null) === $identifier) {
+                $sameName[] = $i;
+            }
+        }
+        if (count($sameName) === 1) {
+            return $sameName[0];
+        }
+        if ($sameName !== []) {
+            $places = array_map(fn (int $i) => $this->data['objects'][$i]['uuid'].' at '.$this->pathOf($i), array_slice($sameName, 0, 8));
+            throw new \InvalidArgumentException(sprintf("%d entities are named '%s'; use a uuid: %s%s.", count($sameName), $identifier, implode('; ', $places), count($sameName) > 8 ? '; ...' : ''));
         }
 
-        throw new \InvalidArgumentException("Entity '$identifier' not found in scene.");
+        throw new \InvalidArgumentException("Entity '$identifier' not found in scene. scene_summary lists the entities.");
+    }
+
+    /** "Parent/Child/Name" */
+    private function pathOf(int $index): string
+    {
+        $byTransform = array_flip(array_map(static fn (array $e) => (string) ($e['transform']['uuid'] ?? ''), $this->data['objects']));
+        $names = $seen = [];
+        while ($index !== null && !isset($seen[$index])) {
+            $seen[$index] = true;
+            array_unshift($names, (string) ($this->data['objects'][$index]['name'] ?? ''));
+            $index = $byTransform[$this->data['objects'][$index]['transform']['parent'] ?? "\0"] ?? null;
+        }
+
+        return implode('/', $names);
     }
 }

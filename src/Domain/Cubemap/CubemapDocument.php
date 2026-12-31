@@ -2,6 +2,8 @@
 
 namespace Omega\Mcp\Domain\Cubemap;
 
+use Omega\Mcp\Schema\EngineJson;
+
 /**
  * Pure domain model for Omega Engine .cubemap documents (format: "omega.cubemap", version: 1).
  * Uses canonical engine CUBEMAP_SIDES: front (-Z), right (+X), back (+Z), left (-X), top (+Y), bottom (-Y).
@@ -18,7 +20,7 @@ final class CubemapDocument
     private array $envelope;
 
     /** @param array<string, mixed> $envelope */
-    private function __construct(array $envelope)
+    private function __construct(array $envelope, private readonly EngineJson $json = new EngineJson())
     {
         if (($envelope['format'] ?? null) !== self::FORMAT) {
             throw new \InvalidArgumentException('Invalid .cubemap document: expected format "omega.cubemap".');
@@ -45,16 +47,9 @@ final class CubemapDocument
 
     public static function fromJson(string $json): self
     {
-        try {
-            $decoded = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw new \InvalidArgumentException('Invalid .cubemap JSON: '.$e->getMessage(), 0, $e);
-        }
-        if (!is_array($decoded)) {
-            throw new \InvalidArgumentException('.cubemap document must be a JSON object.');
-        }
+        $reader = new EngineJson();
 
-        return new self($decoded);
+        return new self($reader->decode($json, '.cubemap'), $reader);
     }
 
     /** @param array<string, string> $sides */
@@ -78,6 +73,6 @@ final class CubemapDocument
 
     public function toJson(): string
     {
-        return json_encode($this->envelope, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        return $this->json->encode($this->envelope, pretty: true);
     }
 }

@@ -1,6 +1,6 @@
 # Omega MCP Tools, Resources & Prompts Reference
 
-Complete catalog exposed by `omega-mcp` (81 tools, 3 resources, 3 prompts).
+Complete catalog exposed by `omega-mcp` (82 tools, 3 resources, 3 prompts).
 
 All write tools targeting text assets accept an optional `expectedSha256` parameter to detect concurrent edits and return a `409 Conflict` error instead of silently overwriting changes.
 
@@ -11,7 +11,7 @@ All write tools targeting text assets accept an optional `expectedSha256` parame
 ### 1. Projects & Templates (`ProjectTools`)
 | Tool | Description |
 |---|---|
-| `template_list` | List available project templates (`empty`, `sample`, `showcase`). |
+| `template_list` | List the project templates of the server, with the id `project_create` takes. |
 | `project_list` | List owned projects (optional `status`: `"active"` or `"archived"`). |
 | `project_get` | Get full project metadata, `settings`, `startScene`, and `stats`. |
 | `project_create` | Create a project (optional `template`, `description`, `version`, `environment`). |
@@ -25,9 +25,9 @@ All write tools targeting text assets accept an optional `expectedSha256` parame
 ### 2. Assets, Folders & Trash (`AssetTools`)
 | Tool | Description |
 |---|---|
-| `asset_list` | List project assets and folders (filters: `type`, `dir`, `search`, `includeTrash`). |
+| `asset_list` | List project assets and folders (filters: `type`, `dir`, `search`, `includeTrash`; `compact`, `limit` and `offset` for short answers). |
 | `asset_read_text` | Read text asset by `assetId` or `virtualPath` (optional 1-based `startLine`/`endLine`). |
-| `asset_write_text` | Create or update a text asset (optional `expectedSha256`). |
+| `asset_write_text` | Create or update a text asset (optional `expectedSha256`). A text that is not a valid document of its kind (`.scene`, `.prefab`, `.json`...) is refused. |
 | `asset_upload_base64` | Upload a base64-encoded binary asset (`onConflict`: `fail`/`rename`/`replace`). |
 | `asset_move` | Move, rename, or retype an asset. |
 | `asset_delete` | Move asset to trash, or delete permanently (`permanent=true` + `confirm=true`). |
@@ -40,7 +40,7 @@ All write tools targeting text assets accept an optional `expectedSha256` parame
 ### 3. TypeScript Scripts (`ScriptTools`)
 | Tool | Description |
 |---|---|
-| `script_list` | List `Scripts/**/*.ts` files and report `Build/scripts.js` existence and `stale` status. |
+| `script_list` | List `Scripts/**/*.ts` files and report `Build/scripts.js` existence and `stale` status (`compact`, `limit`, `offset`). |
 | `script_read` | Read a TypeScript script under `Scripts/`. |
 | `script_create` | Create a script from template (`behaviour`, `game`, `class`) or custom source code. |
 | `script_write` | Update an existing script under `Scripts/`. |
@@ -50,14 +50,15 @@ All write tools targeting text assets accept an optional `expectedSha256` parame
 | Tool | Description |
 |---|---|
 | `scene_create` | Create a default `.scene` under `Scenes/` (Ambient + DirectionalLight + optional Main Camera). |
-| `scene_summary` | Compact hierarchical scene summary without `meshMaps` or terrain Base64 dumps. |
+| `scene_summary` | What is in a scene, without mesh or terrain data, 100 entities at a time (`limit`, `offset`; `nextOffset` in the answer). Narrow it with `parent`, `search` or `behaviour`. |
+| `scene_edit` | Up to 500 operations on one scene in a single call, saved together or not at all: `create`, `create_primitive`, `instantiate_prefab`, `update`, `reparent`, `duplicate`, `delete`, `add_behaviour`, `update_behaviour`, `remove_behaviour`. `"as": "house"` names an entity for later operations (`"$house"`). |
 | `scene_update_settings` | Update `renderPipeline.settings` (`SceneQuality`) and/or `sceneFog`. |
 | `scene_validate` | Validate `meshMaps`, transform hierarchy (orphans/cycles), main camera, and `asset://` links. |
 
 ### 5. Entities & Primitives (`EntityTools`)
 | Tool | Description |
 |---|---|
-| `entity_get` | Inspect an entity by UUID or exact name (summarizing large mesh/terrain buffers). |
+| `entity_get` | Inspect an entity by UUID, or by a name only one entity has (summarizing large mesh/terrain buffers). |
 | `entity_create` | Create `SceneEntity`, `Camera`, `Light`, `DirectionalLight`, `PointLight`, or `SpotLight`. |
 | `entity_create_primitive` | Create a 3D primitive (`cube`, `plane`, `quad`, `sphere`, `cylinder`, `cone`, `capsule`, `torus`, `pin`, `vase`) with material and optional collider/rigid body. |
 | `entity_update` | Update entity flags, transform (`position`/`rotation`/`scale`), or Camera/Light properties. |

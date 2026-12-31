@@ -3,7 +3,9 @@
 namespace Omega\Mcp\Mcp\Tool;
 
 use Omega\Mcp\Backend\OmegaBackendInterface;
-use Mcp\Server\Capability\Attribute\McpTool;
+use Omega\Mcp\Mcp\Attribute\DestructiveTool;
+use Omega\Mcp\Mcp\Attribute\EditTool;
+use Omega\Mcp\Mcp\Attribute\ReadTool;
 
 /** MCP tools for the user's Omega asset package library and project installations. */
 final class PackageTools
@@ -14,7 +16,7 @@ final class PackageTools
     }
 
     /** @return list<array<string, mixed>> */
-    #[McpTool(name: 'package_list', description: 'List all reusable asset packages in the authenticated user\'s library.')]
+    #[ReadTool(name: 'package_list', description: 'List all reusable asset packages in the authenticated user\'s library.')]
     public function listPackages(): array
     {
         return $this->backend->listPackages();
@@ -24,7 +26,7 @@ final class PackageTools
      * @param list<string> $assetIds
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'package_create', description: 'Create a new library package from one or more assets in a project.')]
+    #[EditTool(name: 'package_create', description: 'Create a new library package from one or more assets in a project.')]
     public function createPackage(
         string $projectId,
         array $assetIds,
@@ -47,7 +49,7 @@ final class PackageTools
      * @param list<string> $assetIds
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'package_publish', description: 'Publish a new version of an existing library package from project assets.')]
+    #[EditTool(name: 'package_publish', description: 'Publish a new version of an existing library package from project assets.')]
     public function publishPackage(
         string $packageId,
         string $projectId,
@@ -66,7 +68,7 @@ final class PackageTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'package_update', description: 'Update a library package\'s name and/or description.')]
+    #[EditTool(name: 'package_update', description: 'Update a library package\'s name and/or description.')]
     public function updatePackage(string $packageId, ?string $name = null, ?string $description = null): array
     {
         $payload = [];
@@ -81,7 +83,7 @@ final class PackageTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'package_delete', description: 'Delete a package from the user\'s library (requires confirm=true).')]
+    #[DestructiveTool(name: 'package_delete', description: 'Delete a package from the user\'s library (requires confirm=true).')]
     public function deletePackage(string $packageId, bool $confirm = false): array
     {
         if (!$confirm) {
@@ -92,14 +94,14 @@ final class PackageTools
     }
 
     /** @return list<array<string, mixed>> */
-    #[McpTool(name: 'package_installed', description: 'List packages installed in a project and their installed versions.')]
+    #[ReadTool(name: 'package_installed', description: 'List packages installed in a project and their installed versions.')]
     public function listInstalledPackages(string $projectId): array
     {
         return $this->backend->listInstalledPackages($projectId);
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'package_install', description: 'Install or update a library package into a project.')]
+    #[EditTool(name: 'package_install', description: 'Install or update a library package into a project.')]
     public function installPackage(string $projectId, string $packageId): array
     {
         return $this->backend->installPackage($projectId, $packageId);

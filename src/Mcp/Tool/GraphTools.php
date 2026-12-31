@@ -4,7 +4,7 @@ namespace Omega\Mcp\Mcp\Tool;
 
 use Omega\Mcp\Backend\OmegaBackendInterface;
 use Omega\Mcp\Domain\Graph\GraphDocumentInspector;
-use Mcp\Server\Capability\Attribute\McpTool;
+use Omega\Mcp\Mcp\Attribute\ReadTool;
 
 /** MCP tools for inspecting Visual Scripts (.vscript) and Shader Graphs (.shadergraph / .shadernode). */
 final class GraphTools
@@ -15,7 +15,7 @@ final class GraphTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'vscript_inspect', description: 'Inspect a Visual Script (.vscript, omega.vscript v1): variables, events, node counts, and groups.')]
+    #[ReadTool(name: 'vscript_inspect', description: 'Inspect a Visual Script (.vscript, omega.vscript v1): variables, events, node counts, and groups.')]
     public function inspectVisualScript(string $projectId, ?string $assetId = null, ?string $virtualPath = null): array
     {
         $asset = $this->resolveAsset($projectId, $assetId, $virtualPath);
@@ -30,7 +30,7 @@ final class GraphTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'shadergraph_inspect', description: 'Inspect a Shader Graph (.shadergraph) or custom GLSL node (.shadernode): properties, HDR/controls, vertex stage, cubemaps, and node counts.')]
+    #[ReadTool(name: 'shadergraph_inspect', description: 'Inspect a Shader Graph (.shadergraph) or custom GLSL node (.shadernode): properties, HDR/controls, vertex stage, cubemaps, and node counts.')]
     public function inspectShaderGraph(string $projectId, ?string $assetId = null, ?string $virtualPath = null): array
     {
         $asset = $this->resolveAsset($projectId, $assetId, $virtualPath);

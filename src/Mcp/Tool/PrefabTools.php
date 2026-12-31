@@ -5,18 +5,23 @@ namespace Omega\Mcp\Mcp\Tool;
 use Omega\Mcp\Backend\OmegaBackendInterface;
 use Omega\Mcp\Domain\Prefab\PrefabDocument;
 use Omega\Mcp\Domain\Scene\SceneDocument;
-use Mcp\Server\Capability\Attribute\McpTool;
+use Omega\Mcp\Domain\Scene\SceneOperations;
+use Omega\Mcp\Mcp\EditsScenes;
+use Omega\Mcp\Mcp\Attribute\EditTool;
+use Omega\Mcp\Mcp\Attribute\ReadTool;
 
 /** MCP tools for inspecting, creating, instantiating, unlinking, and editing Omega .prefab assets. */
 final class PrefabTools
 {
+    use EditsScenes;
+
     public function __construct(
         private readonly OmegaBackendInterface $backend,
     ) {
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'prefab_inspect', description: 'Inspect the entity hierarchy, behaviours, source metadata, and contentHash of a .prefab asset.')]
+    #[ReadTool(name: 'prefab_inspect', description: 'Inspect the entity hierarchy, behaviours, source metadata, and contentHash of a .prefab asset.')]
     public function inspectPrefab(string $projectId, string $prefabAssetId): array
     {
         $prefab = PrefabDocument::fromJson($this->backend->readAssetText($projectId, $prefabAssetId));
@@ -28,7 +33,7 @@ final class PrefabTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'prefab_create_from_entity', description: 'Extract an entity and its descendant subtree from a scene and save it as a .prefab asset.')]
+    #[EditTool(name: 'prefab_create_from_entity', description: 'Extract an entity and its descendant subtree from a scene and save it as a .prefab asset.')]
     public function createPrefabFromEntity(
         string $projectId,
         string $sceneAssetId,
@@ -61,7 +66,7 @@ final class PrefabTools
      * @param list<float> $scale
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'prefab_instantiate', description: 'Instantiate a .prefab into a .scene with remapped UUIDs, prefabUri, prefabIds, and FNV-1a prefabHash.')]
+    #[EditTool(name: 'prefab_instantiate', description: 'Instantiate a .prefab into a .scene with remapped UUIDs, prefabUri, prefabIds, and FNV-1a prefabHash.')]
     public function instantiatePrefab(
         string $projectId,
         string $sceneAssetId,
@@ -74,23 +79,11 @@ final class PrefabTools
         ?string $name = null,
         ?string $expectedSha256 = null,
     ): array {
-        $prefab = PrefabDocument::fromJson($this->backend->readAssetText($projectId, $prefabAssetId));
-        $scene = SceneDocument::fromJson($this->backend->readAssetText($projectId, $sceneAssetId));
-        $parentTransformUuid = $parentEntity !== null && $parentEntity !== ''
-            ? $scene->getTransformUuidForEntity($parentEntity)
-            : null;
-
-        $rootEntity = $prefab->instantiateInto($scene, $prefabAssetId, $position, $rotation, $scale, $parentTransformUuid, $linked, $name);
-        $saved = $this->backend->writeAssetText($projectId, $sceneAssetId, $scene->toJson(), $expectedSha256);
-
-        return [
-            'sha256' => $saved['sha256'] ?? null,
-            'entity' => $rootEntity,
-        ];
+        return $this->editScene($projectId, $sceneAssetId, $expectedSha256, static fn (SceneOperations $scene) => $scene->instantiatePrefab($prefabAssetId, $position, $rotation, $scale, $parentEntity, $linked, $name));
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'prefab_unlink', description: 'Unlink a prefab instance in a scene so it becomes a standalone entity hierarchy.')]
+    #[EditTool(name: 'prefab_unlink', description: 'Unlink a prefab instance in a scene so it becomes a standalone entity hierarchy.')]
     public function unlinkPrefab(
         string $projectId,
         string $sceneAssetId,
@@ -111,7 +104,7 @@ final class PrefabTools
      * @param array<string, mixed> $updates
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'prefab_update_entity', description: 'Update an entity (name, active, transform) directly inside a .prefab asset.')]
+    #[EditTool(name: 'prefab_update_entity', description: 'Update an entity (name, active, transform) directly inside a .prefab asset.')]
     public function updatePrefabEntity(
         string $projectId,
         string $prefabAssetId,
