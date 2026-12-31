@@ -160,6 +160,14 @@ Or with local PHP 8.2+:
 php vendor/bin/phpunit
 ```
 
+To also run the live end-to-end suite (`tests/E2E/LiveApiMcpE2eTest.php`) against a running `omega-api` and `omega-mcp` stack (e.g. on isolated ports):
+
+```bash
+OMEGA_E2E_API_URL=http://127.0.0.1:18080/api \
+OMEGA_E2E_MCP_URL=http://127.0.0.1:18081 \
+php vendor/bin/phpunit
+```
+
 ## Deployment
 
 Generic deployment templates are included under `deploy/`:
