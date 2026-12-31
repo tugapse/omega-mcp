@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Tests\Mcp;
+namespace Omega\Mcp\Tests\Mcp;
 
-use App\Backend\OmegaBackendInterface;
+use Omega\Mcp\Backend\OmegaBackendInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class Phase3ToolsAndPromptsTest extends WebTestCase
@@ -116,4 +116,12 @@ final class Phase3MemoryBackend implements OmegaBackendInterface
 
         return $meta;
     }
+
+    public function listPackages(): array { return []; }
+    public function createPackage(array $payload): array { return $payload; }
+    public function publishPackage(string $packageId, array $payload): array { return ['id' => $packageId, ...$payload]; }
+    public function updatePackage(string $packageId, array $payload): array { return ['id' => $packageId, ...$payload]; }
+    public function deletePackage(string $packageId): array { return ['status' => 'success']; }
+    public function listInstalledPackages(string $projectId): array { return []; }
+    public function installPackage(string $projectId, string $packageId): array { return ['packageId' => $packageId]; }
 }

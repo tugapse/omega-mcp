@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Backend;
+namespace Omega\Mcp\Backend;
 
-use App\Auth\TokenContext;
+use Omega\Mcp\Auth\TokenContext;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\Part\Multipart\FormDataPart;
@@ -177,6 +177,41 @@ final class HttpApiBackend implements OmegaBackendInterface
     public function deleteFolder(string $projectId, string $path): array
     {
         return $this->jsonRequest('DELETE', "/projects/$projectId/assets/folders?path=".rawurlencode($path));
+    }
+
+    public function listPackages(): array
+    {
+        return $this->jsonRequest('GET', '/packages');
+    }
+
+    public function createPackage(array $payload): array
+    {
+        return $this->jsonRequest('POST', '/packages', ['json' => $payload]);
+    }
+
+    public function publishPackage(string $packageId, array $payload): array
+    {
+        return $this->jsonRequest('PUT', "/packages/$packageId/contents", ['json' => $payload]);
+    }
+
+    public function updatePackage(string $packageId, array $payload): array
+    {
+        return $this->jsonRequest('PATCH', "/packages/$packageId", ['json' => $payload]);
+    }
+
+    public function deletePackage(string $packageId): array
+    {
+        return $this->jsonRequest('DELETE', "/packages/$packageId");
+    }
+
+    public function listInstalledPackages(string $projectId): array
+    {
+        return $this->jsonRequest('GET', "/projects/$projectId/packages");
+    }
+
+    public function installPackage(string $projectId, string $packageId): array
+    {
+        return $this->jsonRequest('POST', "/projects/$projectId/packages/$packageId");
     }
 
     /**

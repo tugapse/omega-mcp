@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Scene;
+namespace Omega\Mcp\Domain\Scene;
 
-use App\Schema\EngineValueFactory;
+use Omega\Mcp\Schema\EngineValueFactory;
 
 /**
  * Pure domain model for an Omega Engine .scene JSON document.
@@ -163,6 +163,7 @@ final class SceneDocument
                     'hasSplat' => isset($c['splat']),
                     'hasHoles' => isset($c['holes']),
                     'hasPlants' => isset($c['plants']),
+                    'hasPlantKinds' => isset($c['plantKinds']),
                     'biome' => $c['biome'] ?? null,
                 ], $b['chunks']);
             } elseif (($b['className'] ?? '') === 'MeshRendererBehaviour' && isset($b['mesh']['meshData']['vertices'])) {
@@ -225,10 +226,20 @@ final class SceneDocument
             }
         }
         // Camera/Light-specific updates
-        foreach (['isMain', 'fieldOfView', 'nearPlane', 'farPlane', 'orthoSize', 'cameraType', 'castShadows', 'range', 'shadowStrength', 'invertLightDirection'] as $extra) {
+        foreach (['isMain', 'fieldOfView', 'nearPlane', 'farPlane', 'orthoSize', 'cameraType', 'drawSkybox', 'postProcessing', 'castShadows', 'range', 'shadowStrength', 'invertLightDirection'] as $extra) {
             if (array_key_exists($extra, $updates) && $updates[$extra] !== null && array_key_exists($extra, $entity)) {
                 $entity[$extra] = $updates[$extra];
             }
+        }
+        if (array_key_exists('background', $updates) && array_key_exists('background', $entity)) {
+            $entity['background'] = is_array($updates['background'])
+                ? [
+                    (float) ($updates['background'][0] ?? 0.0),
+                    (float) ($updates['background'][1] ?? 0.0),
+                    (float) ($updates['background'][2] ?? 0.0),
+                    (float) ($updates['background'][3] ?? 1.0),
+                ]
+                : null;
         }
         if (isset($updates['color']) && is_array($updates['color']) && array_key_exists('color', $entity)) {
             $entity['color'] = EngineValueFactory::normalizeColor($updates['color']);

@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Mcp\Tool;
+namespace Omega\Mcp\Mcp\Tool;
 
-use App\Backend\OmegaBackendInterface;
-use App\Domain\Behaviour\BehaviourFactory;
-use App\Domain\Scene\EntityFactory;
-use App\Domain\Scene\PrimitiveMeshFactory;
-use App\Domain\Scene\SceneDocument;
+use Omega\Mcp\Backend\OmegaBackendInterface;
+use Omega\Mcp\Domain\Behaviour\BehaviourFactory;
+use Omega\Mcp\Domain\Scene\EntityFactory;
+use Omega\Mcp\Domain\Scene\PrimitiveMeshFactory;
+use Omega\Mcp\Domain\Scene\SceneDocument;
 use Mcp\Server\Capability\Attribute\McpTool;
 
 /** MCP tools for inspecting and editing entities inside an Omega .scene. */

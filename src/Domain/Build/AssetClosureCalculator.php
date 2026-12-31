@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Domain\Build;
+namespace Omega\Mcp\Domain\Build;
 
 /**
  * Pure reference scanner and transitive asset closure calculator matching omega-editor's src/game-build/.
  */
 final class AssetClosureCalculator
 {
-    private const TEXT_REF_EXTENSIONS = ['scene', 'prefab', 'mat', 'json', 'ts', 'js', 'relief', 'prop'];
-    private const CLOSURE_TRAVERSE_TYPES = ['scene', 'prefab', 'text'];
+    private const TEXT_REF_EXTENSIONS = ['scene', 'prefab', 'mat', 'cubemap', 'anim', 'json', 'ts', 'js', 'relief', 'prop', 'quality', 'project', 'shadergraph', 'shadernode', 'vscript'];
+    private const CLOSURE_TRAVERSE_TYPES = ['scene', 'prefab', 'material', 'cubemap', 'animation', 'text'];
 
     /** @return list<string> lowercase asset UUIDs referenced via asset://<uuid> */
     public static function extractAssetRefs(string $text): array
@@ -28,7 +28,7 @@ final class AssetClosureCalculator
         }
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
-        return in_array($ext, ['ts', 'prop', 'relief'], true);
+        return in_array($ext, ['ts', 'prop', 'relief', 'quality', 'project', 'shadergraph', 'shadernode', 'vscript'], true);
     }
 
     public static function shouldScanText(string $virtualPath): bool

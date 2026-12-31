@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Prefab;
+namespace Omega\Mcp\Domain\Prefab;
 
 /**
  * Computes the 8-char lowercase hex FNV-1a 32-bit hash matching omega-engine's PrefabOverrides.contentHash.

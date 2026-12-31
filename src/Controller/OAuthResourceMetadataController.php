@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller;
+namespace Omega\Mcp\Controller;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;

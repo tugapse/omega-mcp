@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Tests\Backend;
+namespace Omega\Mcp\Tests\Backend;
 
-use App\Auth\TokenContext;
-use App\Backend\BackendException;
-use App\Backend\HttpApiBackend;
+use Omega\Mcp\Auth\TokenContext;
+use Omega\Mcp\Backend\BackendException;
+use Omega\Mcp\Backend\HttpApiBackend;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;

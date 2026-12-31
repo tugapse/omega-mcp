@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Mcp\Tool;
+namespace Omega\Mcp\Mcp\Tool;
 
-use App\Backend\OmegaBackendInterface;
-use App\Domain\Script\ScriptPathHelper;
-use App\Domain\Script\ScriptTemplates;
+use Omega\Mcp\Backend\OmegaBackendInterface;
+use Omega\Mcp\Domain\Script\ScriptPathHelper;
+use Omega\Mcp\Domain\Script\ScriptTemplates;
 use Mcp\Server\Capability\Attribute\McpTool;
 
 /** MCP tools for Omega TypeScript scripts under Scripts/ and Build/scripts.js status. */
@@ -16,7 +16,7 @@ final class ScriptTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'script_list', description: 'List all TypeScript scripts under Scripts/ and report whether Build/scripts.js exists or is stale.')]
+    #[McpTool(name: 'script_list', description: 'List all TypeScript scripts under Scripts/ and Packages/ and report whether Build/scripts.js exists or is stale.')]
     public function listScripts(string $projectId): array
     {
         $index = $this->backend->listAssets($projectId);
@@ -30,7 +30,7 @@ final class ScriptTools
                 $bundle = $asset;
                 continue;
             }
-            if (str_starts_with($path, ScriptPathHelper::SCRIPTS_DIR) && str_ends_with($path, '.ts')) {
+            if (ScriptPathHelper::isProjectScript($path)) {
                 $scripts[] = $asset;
                 $updated = (string) ($asset['updatedAt'] ?? '');
                 if ($latestScriptUpdatedAt === null || strcmp($updated, $latestScriptUpdatedAt) > 0) {
@@ -56,7 +56,7 @@ final class ScriptTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'script_read', description: 'Read a TypeScript script under Scripts/ (e.g., "main.ts" or "Scripts/player/Controller.ts").')]
+    #[McpTool(name: 'script_read', description: 'Read a TypeScript script under Scripts/ or Packages/ (e.g., "main.ts", "Scripts/player/Controller.ts", or "Packages/kit/Helper.ts").')]
     public function readScript(string $projectId, string $path): array
     {
         $virtualPath = ScriptPathHelper::normalize($path);

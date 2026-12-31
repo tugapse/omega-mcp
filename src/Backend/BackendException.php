@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Backend;
+namespace Omega\Mcp\Backend;
 
 /** Domain-level error raised when omega-api rejects or fails a backend call. */
 final class BackendException extends \RuntimeException

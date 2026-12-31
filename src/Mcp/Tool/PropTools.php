@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Mcp\Tool;
+namespace Omega\Mcp\Mcp\Tool;
 
-use App\Backend\OmegaBackendInterface;
-use App\Domain\Prop\PropBinHeaderReader;
-use App\Domain\Prop\PropRecipeDocument;
+use Omega\Mcp\Backend\OmegaBackendInterface;
+use Omega\Mcp\Domain\Prop\PropBinHeaderReader;
+use Omega\Mcp\Domain\Prop\PropRecipeDocument;
 use Mcp\Server\Capability\Attribute\McpTool;
 
 /** MCP tools for Omega .prop recipes and .prop.bin (OPRP v1) header inspection. */

@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Domain\Terrain;
+namespace Omega\Mcp\Domain\Terrain;
 
-use App\Domain\Behaviour\BehaviourFactory;
-use App\Domain\Scene\SceneDocument;
+use Omega\Mcp\Domain\Behaviour\BehaviourFactory;
+use Omega\Mcp\Domain\Scene\SceneDocument;
 
 /**
  * Pure domain helper for inspecting and editing TerrainBehaviour and its companion
@@ -14,7 +14,7 @@ final class TerrainHelper
 {
     public const MAX_LAYERS = 8;
     public const MAX_BIOMES = 4;
-    public const MAX_PROP_ENTRIES = 8;
+    public const MAX_PROP_ENTRIES = 16;
 
     private const COMPANION_CLASSES = [
         'TerrainVegetationBehaviour',
@@ -51,6 +51,7 @@ final class TerrainHelper
             'hasSplat' => isset($c['splat']),
             'hasHoles' => isset($c['holes']),
             'hasPlants' => isset($c['plants']),
+            'hasPlantKinds' => isset($c['plantKinds']),
             'biome' => $c['biome'] ?? null,
         ], (array) ($terrain['chunks'] ?? []));
 
@@ -87,7 +88,7 @@ final class TerrainHelper
             }
             if ($materialSettings !== null) {
                 $entity['behaviours'][$bi]['material'] ??= [];
-                foreach (['heightBlend', 'macroVariation', 'triplanar', 'textureSize'] as $mField) {
+                foreach (['heightBlend', 'macroVariation', 'triplanar', 'textureSize', 'parallax'] as $mField) {
                     if (array_key_exists($mField, $materialSettings) && $materialSettings[$mField] !== null) {
                         $entity['behaviours'][$bi]['material'][$mField] = $materialSettings[$mField];
                     }

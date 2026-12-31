@@ -2,7 +2,14 @@
 
 Stateless PHP 8.5 **Model Context Protocol (MCP)** server for the Omega Game Engine & Editor ecosystem (`omega-api`, `omega-editor`, `omega-engine`).
 
-Enables AI coding agents (Claude Code, Antigravity, Cursor, VS Code, etc.) to inspect and edit Omega projects, assets, `.scene` hierarchies, geometric primitives, built-in and custom behaviours, `.prefab` assets, terrain settings/biomes/caves/`.relief` recipes, `.prop` recipes / `.prop.bin` headers, TypeScript scripts, 3D audio (`Build/sound.json`), and game build closure (`Build/settings.json`) entirely server-side — without requiring a browser.
+Enables AI coding agents (Claude Code, Antigravity, Cursor, VS Code, etc.) to inspect and edit Omega projects, assets, `.scene` hierarchies, geometric primitives, all ~43 built-in behaviours (3D, UI, 2D, terrain) and custom scripts, `.prefab` assets, terrain settings/biomes/caves/`.relief` recipes, `.prop` 0.39 recipes / `.prop.bin` headers, TypeScript scripts (`Scripts/` and `Packages/`), `.vscript` and `.shadergraph` inspection, `Settings/Project.project`, `.quality` profiles, `.cubemap` assets, library packages, 3D audio (`Build/sound.json`), and game build closure (`Build/settings.json`) entirely server-side — without requiring a browser.
+
+> **Compatibility:** Aligned with **Omega Engine 10.1**, **Omega Editor 0.39**, and **Omega API 1.18**.
+
+## Documentation
+
+- **Practical Guide**: [guide/README.md](guide/README.md) (getting started, scenes & behaviours, terrain & props, scripts/graphs/packages, project config & build).
+- **Tools Reference**: [docs/tools-reference.md](docs/tools-reference.md) (**79 MCP Tools**, **3 MCP Resources**, **3 MCP Prompts**).
 
 ## Architecture
 
@@ -11,7 +18,7 @@ Enables AI coding agents (Claude Code, Antigravity, Cursor, VS Code, etc.) to in
 - **Authentication**:
   - **OAuth 2.1 + PKCE (`S256`)** (recommended for interactive MCP clients): exposes RFC 9728 `/.well-known/oauth-protected-resource` discovery and returns `401 WWW-Authenticate: Bearer resource_metadata="..."` when unauthenticated so clients open the Omega Editor approval screen automatically.
   - **Personal Access Tokens (`omg_pat_...`)** or standard `omega-api` JWTs via `Authorization: Bearer <token>`.
-- **Capabilities**: **63 MCP Tools**, **3 MCP Resources**, and **3 MCP Prompts** — see [docs/tools-reference.md](docs/tools-reference.md).
+- **Capabilities**: **79 MCP Tools**, **3 MCP Resources**, and **3 MCP Prompts** — see [docs/tools-reference.md](docs/tools-reference.md).
 
 ## Connecting an MCP Client
 
@@ -153,6 +160,14 @@ Or with local PHP 8.2+:
 php vendor/bin/phpunit
 ```
 
+To also run the live end-to-end suite (`tests/E2E/LiveApiMcpE2eTest.php`) against a running `omega-api` and `omega-mcp` stack (e.g. on isolated ports):
+
+```bash
+OMEGA_E2E_API_URL=http://127.0.0.1:18080/api \
+OMEGA_E2E_MCP_URL=http://127.0.0.1:18081 \
+php vendor/bin/phpunit
+```
+
 ## Deployment
 
 Generic deployment templates are included under `deploy/`:
@@ -163,8 +178,9 @@ Generic deployment templates are included under `deploy/`:
   - Add the rewrite rules from `deploy/shared-hosting/htaccess-snippet.conf` before the SPA fallback rule.
 - **Nginx + PHP-FPM**: see `deploy/nginx/omega-mcp-location.conf`.
 
-## Known Server-Side Boundaries (Phase 1)
+## Known Server-Side Boundaries
 
-- **Script compilation (`Scripts/*.ts` → `Build/scripts.js`)**: `omega-mcp` creates/edits TypeScript scripts and reports when `Build/scripts.js` is stale; Omega Editor compiles `Build/scripts.js` in the browser (`esbuild-wasm`) on open, revision reload, or Play/Build.
+- **Script & Visual Script compilation (`Scripts/*.ts`, `Packages/**/*.ts`, `*.vscript` → `Build/scripts.js`)**: `omega-mcp` creates/edits TypeScript scripts, inspects `.vscript` graphs, and reports when `Build/scripts.js` is stale; Omega Editor compiles `Build/scripts.js` in the browser (`esbuild-wasm`) on open, save, revision reload, or Play/Build.
+- **Shader Graph compilation (`.shadergraph` → `.shader.json`)**: `omega-mcp` inspects `.shadergraph`/`.shadernode` documents and attaches `GraphShader`/`GraphMaterial`; GLSL code generation runs in Omega Editor.
 - **Procedural prop baking (`.prop` → `.prop.bin`)**: `omega-mcp` creates/edits `.prop` recipes and inspects `.prop.bin` (`OPRP` v1) headers; mesh/texture baking runs in Omega Editor.
-- **3D model import (`.fbx`/`.dae` → `.prefab`)**, **heightfield/erosion baking**, and **WebGL thumbnails**: handled in Omega Editor.
+- **3D model import (`.glb`/`.fbx`/`.dae` → `.prefab`)**, **heightfield/erosion baking**, and **WebGL thumbnails**: handled in Omega Editor.

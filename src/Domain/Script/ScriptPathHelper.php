@@ -1,18 +1,19 @@
 <?php
 
-namespace App\Domain\Script;
+namespace Omega\Mcp\Domain\Script;
 
-/** Pure helpers for Omega TypeScript script virtual paths under Scripts/. */
+/** Pure helpers for Omega TypeScript script virtual paths under Scripts/ or Packages/. */
 final class ScriptPathHelper
 {
     public const SCRIPTS_DIR = 'Scripts/';
+    public const PACKAGES_DIR = 'Packages/';
     public const BUNDLE_PATH = 'Build/scripts.js';
 
     public static function normalize(string $path): string
     {
         $clean = str_replace('\\', '/', trim($path));
         $clean = ltrim($clean, '/');
-        if (!str_starts_with($clean, self::SCRIPTS_DIR)) {
+        if (!str_starts_with($clean, self::SCRIPTS_DIR) && !str_starts_with($clean, self::PACKAGES_DIR)) {
             $clean = self::SCRIPTS_DIR.$clean;
         }
         if (!str_ends_with($clean, '.ts')) {
@@ -23,6 +24,14 @@ final class ScriptPathHelper
         }
 
         return $clean;
+    }
+
+    public static function isProjectScript(string $virtualPath): bool
+    {
+        $clean = ltrim(str_replace('\\', '/', $virtualPath), '/');
+
+        return str_ends_with($clean, '.ts')
+            && (str_starts_with($clean, self::SCRIPTS_DIR) || str_starts_with($clean, self::PACKAGES_DIR));
     }
 
     public static function deriveClassName(string $virtualPath): string

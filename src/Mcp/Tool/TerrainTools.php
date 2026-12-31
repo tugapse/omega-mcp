@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Mcp\Tool;
+namespace Omega\Mcp\Mcp\Tool;
 
-use App\Backend\OmegaBackendInterface;
-use App\Domain\Scene\SceneDocument;
-use App\Domain\Terrain\ReliefRecipeDocument;
-use App\Domain\Terrain\TerrainHelper;
+use Omega\Mcp\Backend\OmegaBackendInterface;
+use Omega\Mcp\Domain\Scene\SceneDocument;
+use Omega\Mcp\Domain\Terrain\ReliefRecipeDocument;
+use Omega\Mcp\Domain\Terrain\TerrainHelper;
 use Mcp\Server\Capability\Attribute\McpTool;
 
 /** MCP tools for Omega terrains, biomes, caves, terrain props, and .relief recipe documents. */

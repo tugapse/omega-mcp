@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Tests\Domain;
+namespace Omega\Mcp\Tests\Domain;
 
-use App\Domain\Audio\SoundSettingsDocument;
-use App\Domain\Build\AssetClosureCalculator;
-use App\Domain\Build\BuildSettingsDocument;
-use App\Domain\Prop\PropBinHeaderReader;
-use App\Domain\Prop\PropRecipeDocument;
-use App\Domain\Scene\EntityFactory;
-use App\Domain\Scene\SceneDocument;
-use App\Domain\Terrain\ReliefRecipeDocument;
-use App\Domain\Terrain\TerrainHelper;
+use Omega\Mcp\Domain\Audio\SoundSettingsDocument;
+use Omega\Mcp\Domain\Build\AssetClosureCalculator;
+use Omega\Mcp\Domain\Build\BuildSettingsDocument;
+use Omega\Mcp\Domain\Prop\PropBinHeaderReader;
+use Omega\Mcp\Domain\Prop\PropRecipeDocument;
+use Omega\Mcp\Domain\Scene\EntityFactory;
+use Omega\Mcp\Domain\Scene\SceneDocument;
+use Omega\Mcp\Domain\Terrain\ReliefRecipeDocument;
+use Omega\Mcp\Domain\Terrain\TerrainHelper;
 use PHPUnit\Framework\TestCase;
 
 final class TerrainPropsAudioBuildTest extends TestCase

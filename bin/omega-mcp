@@ -1,9 +1,9 @@
 #!/usr/bin/env php
 <?php
 
-use App\Auth\TokenContext;
-use App\Kernel;
-use App\Mcp\McpServerFactory;
+use Omega\Mcp\Auth\TokenContext;
+use Omega\Mcp\Kernel;
+use Omega\Mcp\Mcp\McpServerFactory;
 use Mcp\Server\Transport\StdioTransport;
 use Symfony\Component\Dotenv\Dotenv;
 

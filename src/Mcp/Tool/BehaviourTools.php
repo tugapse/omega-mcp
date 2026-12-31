@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Mcp\Tool;
+namespace Omega\Mcp\Mcp\Tool;
 
-use App\Backend\OmegaBackendInterface;
-use App\Domain\Behaviour\BehaviourFactory;
-use App\Domain\Scene\SceneDocument;
+use Omega\Mcp\Backend\OmegaBackendInterface;
+use Omega\Mcp\Domain\Behaviour\BehaviourFactory;
+use Omega\Mcp\Domain\Scene\SceneDocument;
 use Mcp\Server\Capability\Attribute\McpTool;
 
 /** MCP tools for adding, updating, and removing behaviours on scene entities. */

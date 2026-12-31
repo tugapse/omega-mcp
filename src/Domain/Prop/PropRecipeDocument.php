@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Prop;
+namespace Omega\Mcp\Domain\Prop;
 
 /**
  * Pure domain model for an Omega Editor .prop recipe document (format: "omega.prop", version: 1).
@@ -39,6 +39,18 @@ final class PropRecipeDocument
             default => 'rock',
         };
 
+        $defaultCollision = match ($generator) {
+            'grass' => 'none',
+            'tree' => 'trunk',
+            'rock' => 'hull',
+            default => 'sphere',
+        };
+        $defaultLod = match ($generator) {
+            'tree' => ['levels' => 3, 'distances' => [12, 30]],
+            'grass' => ['levels' => 3, 'distances' => [15, 35]],
+            default => ['levels' => 3, 'distances' => [20, 60]],
+        };
+
         $data = [
             'category' => $category ?? $defaultCategory,
             'generator' => $generator,
@@ -50,10 +62,10 @@ final class PropRecipeDocument
                 : ['parts' => new \stdClass(), 'size' => 512],
             'collision' => is_array($overrides['collision'] ?? null)
                 ? $overrides['collision']
-                : ['kind' => $generator === 'grass' ? 'none' : ($generator === 'tree' ? 'trunk' : 'sphere'), 'minSize' => 0.25],
+                : ['kind' => $defaultCollision, 'minSize' => 0.25],
             'lod' => is_array($overrides['lod'] ?? null)
                 ? $overrides['lod']
-                : ['levels' => 3, 'distances' => [20, 60, 140]],
+                : $defaultLod,
             'shadows' => (bool) ($overrides['shadows'] ?? ($generator !== 'grass')),
         ];
 
@@ -110,6 +122,7 @@ final class PropRecipeDocument
         return match ($generator) {
             'rock' => [
                 'detail' => 2,
+                'height' => 1.5,
                 'lumps' => 0.45,
                 'chips' => 0.25,
                 'flatBottom' => true,
@@ -122,6 +135,7 @@ final class PropRecipeDocument
                 'mossColor' => '#4a5f32',
             ],
             'grass' => [
+                'height' => 0.45,
                 'blades' => 10,
                 'segments' => 4,
                 'spread' => 0.35,
@@ -136,12 +150,20 @@ final class PropRecipeDocument
                 'tipAmount' => 0.35,
             ],
             'tree' => [
+                'height' => 9.0,
+                'barkKind' => 'plates',
+                'crown' => [
+                    'shape' => 'round',
+                    'width' => 0.65,
+                    'start' => 0.35,
+                    'irregular' => 0.25,
+                ],
                 'nodes' => [
                     ['kind' => 'trunk', 'height' => 1.0, 'radius' => 0.08, 'taper' => 0.5, 'bend' => 0.1],
                     ['kind' => 'branch', 'count' => 6, 'start' => 0.35, 'length' => 0.45, 'angle' => 48],
                     ['kind' => 'leaf', 'density' => 1.0, 'size' => 0.25],
                 ],
-                'leafShape' => 'clumps',
+                'leafShape' => 'sprays',
                 'barkColor' => '#5b4636',
                 'barkDark' => '#35271e',
                 'leafColor' => '#3c6e2f',

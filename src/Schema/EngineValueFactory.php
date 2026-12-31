@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Schema;
+namespace Omega\Mcp\Schema;
 
 use Symfony\Component\Uid\Uuid;
 
@@ -156,10 +156,14 @@ final class EngineValueFactory
                 'targetFrameRate' => self::numberRange(30.0, 15.0, 120.0, 1.0),
                 'shadowMapSize' => 2048,
                 'shadowFilter' => 4,
-                'maxSpotShadows' => self::numberRange(4.0, 0.0, 4.0, 1.0),
+                'maxSpotShadows' => self::numberRange(4.0, 0.0, 10.0, 1.0),
                 'maxPointShadows' => self::numberRange(2.0, 0.0, 2.0, 1.0),
                 'cacheShadows' => true,
                 'terrainDetailDistance' => self::numberRange(150.0, 20.0, 1000.0, 10.0),
+                'reflections' => 2, // ReflectionQuality.Screen
+                'clouds' => 1,      // CloudQuality.Volume
+                'postEffects' => 3, // PostQuality.Full
+                'antiAliasing' => 0, // AntiAliasing.None
             ],
         ];
     }
@@ -176,6 +180,7 @@ final class EngineValueFactory
             'heightFalloff' => 0.0,
             'baseHeight' => 0.0,
             'color' => self::color(0.5, 0.5, 0.5, 1.0),
+            'colorFromSky' => true,
         ];
     }
 }

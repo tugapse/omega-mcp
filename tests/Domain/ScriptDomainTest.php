@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Tests\Domain;
+namespace Omega\Mcp\Tests\Domain;
 
-use App\Domain\Script\ScriptPathHelper;
-use App\Domain\Script\ScriptTemplates;
+use Omega\Mcp\Domain\Script\ScriptPathHelper;
+use Omega\Mcp\Domain\Script\ScriptTemplates;
 use PHPUnit\Framework\TestCase;
 
 final class ScriptDomainTest extends TestCase

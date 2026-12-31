@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Backend;
+namespace Omega\Mcp\Backend;
 
 /**
  * Abstraction over Omega project/asset storage (implemented by HttpApiBackend).
@@ -82,4 +82,34 @@ interface OmegaBackendInterface
 
     /** @return array<string, mixed> */
     public function deleteFolder(string $projectId, string $path): array;
+
+    /** @return list<array<string, mixed>> */
+    public function listPackages(): array;
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function createPackage(array $payload): array;
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function publishPackage(string $packageId, array $payload): array;
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    public function updatePackage(string $packageId, array $payload): array;
+
+    /** @return array<string, mixed> */
+    public function deletePackage(string $packageId): array;
+
+    /** @return list<array<string, mixed>> */
+    public function listInstalledPackages(string $projectId): array;
+
+    /** @return array<string, mixed> */
+    public function installPackage(string $projectId, string $packageId): array;
 }
