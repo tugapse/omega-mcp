@@ -74,6 +74,8 @@ final class Phase3MemoryBackend implements OmegaBackendInterface
     public function getProject(string $projectId): array { return ['id' => $projectId, 'name' => 'Demo']; }
     public function createProject(array $payload): array { return ['id' => 'proj-1', ...$payload]; }
     public function updateProject(string $projectId, array $payload): array { return ['id' => $projectId, ...$payload]; }
+    public function createExportLink(string $projectId): array { return ['url' => "https://omega.test/api/transfers/$projectId", 'filename' => 'demo.omega.zip', 'expiresAt' => '2027-01-01T00:00:00Z']; }
+    public function createImportLink(?string $name = null): array { return ['url' => 'https://omega.test/api/transfers/in', 'expiresAt' => '2027-01-01T00:00:00Z']; }
     public function duplicateProject(string $projectId, ?string $name = null): array { return ['id' => 'proj-copy']; }
     public function deleteProject(string $projectId): array { return ['status' => 'success']; }
     public function getProjectRevision(string $projectId): array { return ['projectId' => $projectId, 'revision' => 'r1']; }

@@ -146,6 +146,8 @@ final class InMemoryFakeBackend implements OmegaBackendInterface
         return ['id' => $projectId, ...$payload];
     }
 
+    public function createExportLink(string $projectId): array { return ['url' => "https://omega.test/api/transfers/$projectId", 'filename' => 'demo.omega.zip', 'expiresAt' => '2027-01-01T00:00:00Z']; }
+    public function createImportLink(?string $name = null): array { return ['url' => 'https://omega.test/api/transfers/in', 'expiresAt' => '2027-01-01T00:00:00Z']; }
     public function duplicateProject(string $projectId, ?string $name = null): array
     {
         return ['id' => 'proj-copy', 'name' => $name ?? 'Demo copy'];

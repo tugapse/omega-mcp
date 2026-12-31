@@ -1,6 +1,6 @@
 # Getting Started
 
-`omega-mcp` is a stateless PHP 8.5 / Symfony 7.4 MCP server exposing **79 tools**, **3 resources**, and **3 prompts** over Streamable HTTP (`POST /mcp`) and CLI `stdio` (`bin/omega-mcp`).
+`omega-mcp` is a stateless PHP 8.5 / Symfony 7.4 MCP server exposing **81 tools**, **3 resources**, and **3 prompts** over Streamable HTTP (`POST /mcp`) and CLI `stdio` (`bin/omega-mcp`).
 
 ## 1. Remote Streamable HTTP (OAuth 2.1 + PKCE)
 
@@ -60,3 +60,12 @@ All text/scene/script write tools accept an optional `expectedSha256`. Pass the 
 ## 5. Large Scene Payloads
 
 Nginx deployments should keep `client_max_body_size 32m;` on `location ^~ /mcp` (included in `deploy/nginx/omega-mcp-location.conf` and `docker/nginx/default.conf`) so multi-megabyte painted terrain scenes do not trigger `413 Content Too Large`.
+
+## 6. Moving a Whole Project
+
+`project_export` and `project_import` copy a project, also from one server to another (a local one and the live one). They return a link and a `curl` command, so the files never go through the model:
+
+1. `project_export` on the first server; run its `command` to save the zip.
+2. `project_import` on the second; run its `command` with the path of that zip. The answer is the new project.
+
+A link works once and for ten minutes. Exporting needs `projects:read` and `assets:read`, importing `projects:write`; a token restricted to some projects cannot import.

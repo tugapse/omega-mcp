@@ -61,6 +61,16 @@ final class HttpApiBackend implements OmegaBackendInterface
         return $this->jsonRequest('DELETE', "/projects/$projectId");
     }
 
+    public function createExportLink(string $projectId): array
+    {
+        return $this->reachable($this->jsonRequest('POST', "/projects/$projectId/export-link"));
+    }
+
+    public function createImportLink(?string $name = null): array
+    {
+        return $this->reachable($this->jsonRequest('POST', '/projects/import-link', ['json' => array_filter(['name' => $name])]));
+    }
+
     public function getProjectRevision(string $projectId): array
     {
         return $this->jsonRequest('GET', "/projects/$projectId/revision");
@@ -228,6 +238,20 @@ final class HttpApiBackend implements OmegaBackendInterface
         $decoded = json_decode($raw, true);
 
         return is_array($decoded) ? $decoded : [];
+    }
+
+    /**
+     * The API makes a link with the host name it was asked on. The one that Docker has for the
+     * computer it runs on means nothing outside of the container.
+     *
+     * @param array<string, mixed> $link
+     * @return array<string, mixed>
+     */
+    private function reachable(array $link): array
+    {
+        $link['url'] = str_replace('//host.docker.internal', '//localhost', (string) ($link['url'] ?? ''));
+
+        return $link;
     }
 
     /** @param array<string, mixed> $options */
