@@ -79,6 +79,16 @@ final class EntityFactory
                 'targetWidth' => (int) ($properties['targetWidth'] ?? 512),
                 'targetHeight' => (int) ($properties['targetHeight'] ?? 512),
                 'isMain' => (bool) ($properties['isMain'] ?? false),
+                'drawSkybox' => (bool) ($properties['drawSkybox'] ?? true),
+                'postProcessing' => (bool) ($properties['postProcessing'] ?? true),
+                'background' => isset($properties['background']) && is_array($properties['background'])
+                    ? [
+                        (float) ($properties['background'][0] ?? 0.0),
+                        (float) ($properties['background'][1] ?? 0.0),
+                        (float) ($properties['background'][2] ?? 0.0),
+                        (float) ($properties['background'][3] ?? 1.0),
+                    ]
+                    : null,
             ],
             'Light' => self::lightFields($entity, $properties, [0.2, 0.2, 0.2, 1.0], false),
             'DirectionalLight' => [

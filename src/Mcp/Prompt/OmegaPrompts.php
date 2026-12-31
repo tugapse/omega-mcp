@@ -19,12 +19,13 @@ final class OmegaPrompts
             'content' => <<<PROMPT
 Create an Omega Engine TypeScript behaviour named `{$className}` to achieve: {$goal}.
 
-Follow these strict Omega Engine rules:
+Follow these strict Omega Engine 10.1 rules:
 1. Read `omega://docs/scripting-rules` first.
 2. Extend `EntityBehaviour`, set `protected override _className = '{$className}'`, expose `static override instanciate()`, and register with `ObjectInstanciator.addDependency(...)`.
-3. Guard all runtime updates with `if (!this.scene?.isRunning) return;` because `update(0)` runs in edit mode.
-4. Import only from `'omega-game-engine'` (never import `gl-matrix` directly).
-5. Use `script_create` or `script_write` under `Scripts/`, and remind the user that Omega Editor recompiles `Build/scripts.js` on open/reload/Play.
+3. Use `onStart()`/`onReady()` for startup (not `start()`), `onDrawGizmos(gizmos)`/`onDrawGizmosSelected(gizmos)` for editor helpers, and guard `update(elapsed)` with `if (!this.scene?.isRunning) return;`.
+4. Use Engine 10.0 APIs (`renderer.gpuMesh`, `enableDepthTest`/`depthMode`/`writeToDepthBuffer`, static `Input` action maps, `Scenes.load`, inspector decorators `@range`/`@entity`/`@prefab`).
+5. Import only from `'omega-game-engine'` (never import `gl-matrix` directly).
+6. Use `script_create` or `script_write` under `Scripts/` (or `Packages/`), and remind the user that Omega Editor recompiles `Build/scripts.js` on open/save/Play.
 PROMPT,
         ]];
     }

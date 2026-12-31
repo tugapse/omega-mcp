@@ -11,7 +11,7 @@ Enables AI coding agents (Claude Code, Antigravity, Cursor, VS Code, etc.) to in
 - **Authentication**:
   - **OAuth 2.1 + PKCE (`S256`)** (recommended for interactive MCP clients): exposes RFC 9728 `/.well-known/oauth-protected-resource` discovery and returns `401 WWW-Authenticate: Bearer resource_metadata="..."` when unauthenticated so clients open the Omega Editor approval screen automatically.
   - **Personal Access Tokens (`omg_pat_...`)** or standard `omega-api` JWTs via `Authorization: Bearer <token>`.
-- **Capabilities**: **63 MCP Tools**, **3 MCP Resources**, and **3 MCP Prompts** — see [docs/tools-reference.md](docs/tools-reference.md).
+- **Capabilities**: **79 MCP Tools**, **3 MCP Resources**, and **3 MCP Prompts** — see [docs/tools-reference.md](docs/tools-reference.md).
 
 ## Connecting an MCP Client
 
