@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Controller;
+namespace Omega\Mcp\Controller;
 
-use App\Auth\TokenContext;
-use App\Mcp\McpServerFactory;
+use Omega\Mcp\Auth\TokenContext;
+use Omega\Mcp\Mcp\McpServerFactory;
 use Mcp\Server\Transport\Http\Middleware\PassthroughMiddleware;
 use Mcp\Server\Transport\StreamableHttpTransport;
 use Nyholm\Psr7\Factory\Psr17Factory;

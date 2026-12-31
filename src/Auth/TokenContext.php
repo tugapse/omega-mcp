@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Auth;
+namespace Omega\Mcp\Auth;
 
 /**
  * Holds the Bearer token for the current MCP request (HTTP request or CLI stdio session).

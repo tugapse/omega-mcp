@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Tests\Mcp;
+namespace Omega\Mcp\Tests\Mcp;
 
-use App\Backend\BackendException;
-use App\Backend\OmegaBackendInterface;
+use Omega\Mcp\Backend\BackendException;
+use Omega\Mcp\Backend\OmegaBackendInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class McpHttpEndpointTest extends WebTestCase

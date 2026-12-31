@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Terrain;
+namespace Omega\Mcp\Domain\Terrain;
 
-use App\Schema\EngineValueFactory;
+use Omega\Mcp\Schema\EngineValueFactory;
 
 /**
  * Pure domain model for an Omega Editor .relief recipe document (format: "omega.relief", version: 1).

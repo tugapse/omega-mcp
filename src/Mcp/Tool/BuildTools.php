@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Mcp\Tool;
+namespace Omega\Mcp\Mcp\Tool;
 
-use App\Backend\OmegaBackendInterface;
-use App\Domain\Build\AssetClosureCalculator;
-use App\Domain\Build\BuildSettingsDocument;
-use App\Domain\Script\ScriptPathHelper;
+use Omega\Mcp\Backend\OmegaBackendInterface;
+use Omega\Mcp\Domain\Build\AssetClosureCalculator;
+use Omega\Mcp\Domain\Build\BuildSettingsDocument;
+use Omega\Mcp\Domain\Script\ScriptPathHelper;
 use Mcp\Server\Capability\Attribute\McpTool;
 
 /** MCP tools for Build/settings.json, game build asset closure preview, and project reference auditing. */

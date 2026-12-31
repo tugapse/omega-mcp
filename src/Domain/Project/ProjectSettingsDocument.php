@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Project;
+namespace Omega\Mcp\Domain\Project;
 
 /**
  * Pure domain model for Omega Editor Settings/Project.project (format: "omega.project", version: 1).

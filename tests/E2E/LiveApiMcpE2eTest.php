@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tests\E2E;
+namespace Omega\Mcp\Tests\E2E;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\HttpClient;

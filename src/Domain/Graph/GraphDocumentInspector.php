@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Graph;
+namespace Omega\Mcp\Domain\Graph;
 
 /**
  * Pure inspector for Omega Editor node graph documents (.vscript, .shadergraph, .shadernode).

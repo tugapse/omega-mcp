@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Scene;
+namespace Omega\Mcp\Domain\Scene;
 
 /**
  * Validates structural and referential integrity of an Omega .scene document.

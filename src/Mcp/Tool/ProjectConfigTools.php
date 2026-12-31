@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Mcp\Tool;
+namespace Omega\Mcp\Mcp\Tool;
 
-use App\Backend\OmegaBackendInterface;
-use App\Domain\Cubemap\CubemapDocument;
-use App\Domain\Project\ProjectSettingsDocument;
-use App\Domain\Quality\QualityProfilesDocument;
+use Omega\Mcp\Backend\OmegaBackendInterface;
+use Omega\Mcp\Domain\Cubemap\CubemapDocument;
+use Omega\Mcp\Domain\Project\ProjectSettingsDocument;
+use Omega\Mcp\Domain\Quality\QualityProfilesDocument;
 use Mcp\Server\Capability\Attribute\McpTool;
 
 /** MCP tools for Project.project settings, .quality profiles, and .cubemap assets. */

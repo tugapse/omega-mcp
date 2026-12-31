@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Prop;
+namespace Omega\Mcp\Domain\Prop;
 
 /**
  * Reads the binary OPRP v1 header of a baked .prop.bin file without needing WebGL.

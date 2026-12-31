@@ -1,7 +1,7 @@
 {
     "name": "tugapse/omega-mcp",
     "description": "Stateless PHP MCP server for Omega Editor and Omega API",
-    "type": "project",
+    "type": "library",
     "license": "MIT",
     "require": {
         "php": ">=8.2",
@@ -16,6 +16,7 @@
         "symfony/mime": "7.4.*",
         "symfony/psr-http-message-bridge": "^7.2",
         "symfony/runtime": "7.4.*",
+        "symfony/uid": "7.4.*",
         "symfony/yaml": "7.4.*"
     },
     "require-dev": {
@@ -24,12 +25,12 @@
     },
     "autoload": {
         "psr-4": {
-            "App\\": "src/"
+            "Omega\\Mcp\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "App\\Tests\\": "tests/"
+            "Omega\\Mcp\\Tests\\": "tests/"
         }
     },
     "config": {

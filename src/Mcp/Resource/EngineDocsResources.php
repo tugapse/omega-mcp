@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Mcp\Resource;
+namespace Omega\Mcp\Mcp\Resource;
 
-use App\Domain\Behaviour\AudioFilterFactory;
-use App\Domain\Behaviour\BehaviourFactory;
-use App\Domain\Cubemap\CubemapDocument;
-use App\Domain\Scene\EntityFactory;
-use App\Domain\Scene\PrimitiveMeshFactory;
-use App\Domain\Terrain\TerrainHelper;
+use Omega\Mcp\Domain\Behaviour\AudioFilterFactory;
+use Omega\Mcp\Domain\Behaviour\BehaviourFactory;
+use Omega\Mcp\Domain\Cubemap\CubemapDocument;
+use Omega\Mcp\Domain\Scene\EntityFactory;
+use Omega\Mcp\Domain\Scene\PrimitiveMeshFactory;
+use Omega\Mcp\Domain\Terrain\TerrainHelper;
 use Mcp\Server\Capability\Attribute\McpResource;
 
 /** Exposes Omega Engine 10.1 catalog metadata (entities, primitives, behaviours, audio filters, formats). */

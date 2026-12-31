@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Scene;
+namespace Omega\Mcp\Domain\Scene;
 
-use App\Schema\EngineValueFactory;
+use Omega\Mcp\Schema\EngineValueFactory;
 
 /**
  * Generates valid Omega Engine MeshData/Mesh JSON objects for built-in geometric primitives.

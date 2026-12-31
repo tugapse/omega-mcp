@@ -8,7 +8,7 @@
         <ini name="display_errors" value="1" />
         <ini name="error_reporting" value="-1" />
         <server name="APP_ENV" value="test" force="true" />
-        <server name="KERNEL_CLASS" value="App\Kernel" force="true" />
+        <server name="KERNEL_CLASS" value="Omega\Mcp\Kernel" force="true" />
         <server name="OMEGA_API_BASE_URL" value="http://omega-api.test/api" force="true" />
         <server name="OMEGA_PUBLIC_ORIGIN" value="https://editor.omegagameengine.com" force="true" />
     </php>

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Backend;
+namespace Omega\Mcp\Backend;
 
-use App\Auth\TokenContext;
+use Omega\Mcp\Auth\TokenContext;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\Part\Multipart\FormDataPart;

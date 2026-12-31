@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Mcp\Tool;
+namespace Omega\Mcp\Mcp\Tool;
 
-use App\Backend\OmegaBackendInterface;
+use Omega\Mcp\Backend\OmegaBackendInterface;
 use Mcp\Server\Capability\Attribute\McpTool;
 
 /** MCP tools for Omega projects and project templates. */

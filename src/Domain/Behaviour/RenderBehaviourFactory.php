@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Behaviour;
+namespace Omega\Mcp\Domain\Behaviour;
 
-use App\Schema\EngineValueFactory;
+use Omega\Mcp\Schema\EngineValueFactory;
 
 /**
  * Factory for 3D rendering, environment, post-processing, particles, water, reflection, and world text behaviours.

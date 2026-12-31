@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Audio;
+namespace Omega\Mcp\Domain\Audio;
 
-use App\Domain\Behaviour\AudioFilterFactory;
+use Omega\Mcp\Domain\Behaviour\AudioFilterFactory;
 
 /**
  * Pure domain model for Build/sound.json matching omega-editor's SoundSettingsReader.

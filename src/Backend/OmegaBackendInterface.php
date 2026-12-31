@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Backend;
+namespace Omega\Mcp\Backend;
 
 /**
  * Abstraction over Omega project/asset storage (implemented by HttpApiBackend).

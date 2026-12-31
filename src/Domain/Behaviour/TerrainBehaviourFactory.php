@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Behaviour;
+namespace Omega\Mcp\Domain\Behaviour;
 
 /**
  * Factory for Omega Engine 10.0 terrain companion behaviours (vegetation, grass, pebbles, outcrops, erosion).

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Cubemap;
+namespace Omega\Mcp\Domain\Cubemap;
 
 /**
  * Pure domain model for Omega Engine .cubemap documents (format: "omega.cubemap", version: 1).

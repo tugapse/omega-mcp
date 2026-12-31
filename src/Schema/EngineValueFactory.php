@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Schema;
+namespace Omega\Mcp\Schema;
 
 use Symfony\Component\Uid\Uuid;
 

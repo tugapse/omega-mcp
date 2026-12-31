@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Domain\Terrain;
+namespace Omega\Mcp\Domain\Terrain;
 
-use App\Domain\Behaviour\BehaviourFactory;
-use App\Domain\Scene\SceneDocument;
+use Omega\Mcp\Domain\Behaviour\BehaviourFactory;
+use Omega\Mcp\Domain\Scene\SceneDocument;
 
 /**
  * Pure domain helper for inspecting and editing TerrainBehaviour and its companion

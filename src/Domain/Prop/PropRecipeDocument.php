@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Prop;
+namespace Omega\Mcp\Domain\Prop;
 
 /**
  * Pure domain model for an Omega Editor .prop recipe document (format: "omega.prop", version: 1).

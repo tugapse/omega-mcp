@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Behaviour;
+namespace Omega\Mcp\Domain\Behaviour;
 
 /**
  * Factory for Omega Engine 2D behaviours (sprites, sprite animations, tilemaps, sprite shapes).

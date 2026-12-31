@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Quality;
+namespace Omega\Mcp\Domain\Quality;
 
 /**
  * Pure domain model for Omega Editor .quality profile documents (format: "omega.quality", version: 1).
