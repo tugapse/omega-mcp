@@ -3,6 +3,8 @@
 namespace Omega\Mcp\Domain\Audio;
 
 use Omega\Mcp\Domain\Behaviour\AudioFilterFactory;
+use Omega\Mcp\Schema\EngineJson;
+use Omega\Mcp\Schema\KnownFields;
 
 /**
  * Pure domain model for Build/sound.json matching omega-editor's SoundSettingsReader.
@@ -15,7 +17,7 @@ final class SoundSettingsDocument
     private array $data;
 
     /** @param array<string, mixed> $data */
-    private function __construct(array $data)
+    private function __construct(array $data, private readonly EngineJson $json = new EngineJson())
     {
         $this->data = [
             'master' => self::clamp((float) ($data['master'] ?? 1.0), 0.0, 1.0),
@@ -34,14 +36,15 @@ final class SoundSettingsDocument
 
     public static function fromJson(string $json): self
     {
-        $decoded = json_decode($json, true);
+        $reader = new EngineJson();
 
-        return new self(is_array($decoded) ? $decoded : []);
+        return new self($reader->decode($json, 'Build/sound.json'), $reader);
     }
 
     /** @param array<string, mixed> $patch */
     public function update(array $patch): void
     {
+        KnownFields::require($patch, ['master', 'sfx', 'music', 'synth', 'maxVoices', 'presets'], 'Build/sound.json');
         if (isset($patch['master'])) {
             $this->data['master'] = self::clamp((float) $patch['master'], 0.0, 1.0);
         }
@@ -66,7 +69,7 @@ final class SoundSettingsDocument
 
     public function toJson(): string
     {
-        return json_encode($this->data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        return $this->json->encode($this->data, pretty: true);
     }
 
     private static function clamp(float $v, float $min, float $max): float

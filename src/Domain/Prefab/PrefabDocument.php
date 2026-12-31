@@ -2,7 +2,10 @@
 
 namespace Omega\Mcp\Domain\Prefab;
 
+use Omega\Mcp\Domain\Scene\EntityPatch;
 use Omega\Mcp\Domain\Scene\SceneDocument;
+use Omega\Mcp\Schema\EngineJson;
+use Omega\Mcp\Schema\ValueShape;
 use Omega\Mcp\Schema\EngineValueFactory;
 
 /**
@@ -14,7 +17,7 @@ final class PrefabDocument
     private array $data;
 
     /** @param array<string, mixed> $data */
-    private function __construct(array $data)
+    private function __construct(array $data, private readonly EngineJson $json = new EngineJson())
     {
         if (($data['type'] ?? null) !== 'Prefab' || !is_array($data['objects'] ?? null) || !is_string($data['root'] ?? null)) {
             throw new \InvalidArgumentException('Invalid PrefabData JSON: expected type="Prefab", string root, and objects[].');
@@ -25,16 +28,9 @@ final class PrefabDocument
 
     public static function fromJson(string $json): self
     {
-        try {
-            $decoded = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw new \InvalidArgumentException('Invalid prefab JSON: '.$e->getMessage(), 0, $e);
-        }
-        if (!is_array($decoded)) {
-            throw new \InvalidArgumentException('Prefab JSON must be an object.');
-        }
+        $reader = new EngineJson();
 
-        return new self($decoded);
+        return new self($reader->decode($json, 'prefab'), $reader);
     }
 
     /**
@@ -83,17 +79,12 @@ final class PrefabDocument
 
     public function toJson(): string
     {
-        $out = $this->data;
-        if ($out['textureMaps'] === []) {
-            $out['textureMaps'] = new \stdClass();
-        }
-
-        return json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        return $this->json->encode($this->data);
     }
 
     public function contentHash(): string
     {
-        return PrefabHash::contentHash($this->data['objects']);
+        return PrefabHash::contentHash($this->json->withObjects($this->data['objects']));
     }
 
     /** @return array<string, mixed> */
@@ -190,9 +181,9 @@ final class PrefabDocument
         foreach ($clones as [$oldEntityUuid, $clone]) {
             // Remap transform.parent and boneIds using $prefabIds
             if ($oldEntityUuid === $rootPrefabUuid) {
-                $clone['transform']['position'] = [(float) ($position[0] ?? 0.0), (float) ($position[1] ?? 0.0), (float) ($position[2] ?? 0.0)];
-                $clone['transform']['rotation'] = [(float) ($rotation[0] ?? 0.0), (float) ($rotation[1] ?? 0.0), (float) ($rotation[2] ?? 0.0)];
-                $clone['transform']['scale'] = [(float) ($scale[0] ?? 1.0), (float) ($scale[1] ?? 1.0), (float) ($scale[2] ?? 1.0)];
+                $clone['transform']['position'] = ValueShape::vector3($position, 'position');
+                $clone['transform']['rotation'] = ValueShape::vector3($rotation, 'rotation');
+                $clone['transform']['scale'] = ValueShape::vector3($scale, 'scale');
                 if ($parentTransformUuid !== null && $parentTransformUuid !== '') {
                     $clone['transform']['parent'] = $parentTransformUuid;
                 } else {
@@ -238,20 +229,7 @@ final class PrefabDocument
     {
         foreach ($this->data['objects'] as $i => $entity) {
             if (($entity['uuid'] ?? null) === $identifier || ($entity['name'] ?? null) === $identifier) {
-                foreach (['name', 'active', 'show', 'tag', 'updateInEditor'] as $field) {
-                    if (array_key_exists($field, $updates) && $updates[$field] !== null) {
-                        $this->data['objects'][$i][$field] = $updates[$field];
-                    }
-                }
-                foreach (['position', 'rotation', 'scale'] as $tField) {
-                    if (isset($updates[$tField]) && is_array($updates[$tField])) {
-                        $this->data['objects'][$i]['transform'][$tField] = [
-                            (float) ($updates[$tField][0] ?? 0.0),
-                            (float) ($updates[$tField][1] ?? 0.0),
-                            (float) ($updates[$tField][2] ?? 0.0),
-                        ];
-                    }
-                }
+                $this->data['objects'][$i] = EntityPatch::apply($entity, $updates);
 
                 return $this->data['objects'][$i];
             }

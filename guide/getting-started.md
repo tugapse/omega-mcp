@@ -1,6 +1,6 @@
 # Getting Started
 
-`omega-mcp` is a stateless PHP 8.5 / Symfony 7.4 MCP server exposing **81 tools**, **3 resources**, and **3 prompts** over Streamable HTTP (`POST /mcp`) and CLI `stdio` (`bin/omega-mcp`).
+`omega-mcp` is a stateless PHP 8.5 / Symfony 7.4 MCP server exposing **82 tools**, **3 resources**, and **3 prompts** over Streamable HTTP (`POST /mcp`) and CLI `stdio` (`bin/omega-mcp`).
 
 ## 1. Remote Streamable HTTP (OAuth 2.1 + PKCE)
 

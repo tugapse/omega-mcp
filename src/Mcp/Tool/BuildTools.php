@@ -6,7 +6,8 @@ use Omega\Mcp\Backend\OmegaBackendInterface;
 use Omega\Mcp\Domain\Build\AssetClosureCalculator;
 use Omega\Mcp\Domain\Build\BuildSettingsDocument;
 use Omega\Mcp\Domain\Script\ScriptPathHelper;
-use Mcp\Server\Capability\Attribute\McpTool;
+use Omega\Mcp\Mcp\Attribute\EditTool;
+use Omega\Mcp\Mcp\Attribute\ReadTool;
 
 /** MCP tools for Build/settings.json, game build asset closure preview, and project reference auditing. */
 final class BuildTools
@@ -17,7 +18,7 @@ final class BuildTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'build_settings_get', description: 'Read Build/settings.json (excludedScenes, include, background), or defaults if not created yet.')]
+    #[ReadTool(name: 'build_settings_get', description: 'Read Build/settings.json (excludedScenes, include, background), or defaults if not created yet.')]
     public function getBuildSettings(string $projectId): array
     {
         $asset = $this->findBuildSettingsAsset($projectId);
@@ -44,7 +45,7 @@ final class BuildTools
      * @param array<string, mixed> $settings Fields: excludedScenes (string[]), include (string[]), background (hex string or null)
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'build_settings_update', description: 'Create or update Build/settings.json.')]
+    #[EditTool(name: 'build_settings_update', description: 'Create or update Build/settings.json.')]
     public function updateBuildSettings(
         string $projectId,
         array $settings,
@@ -68,7 +69,7 @@ final class BuildTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'build_closure_preview', description: 'Compute the game build asset closure (included scenes + transitive asset:// dependencies), missing references, and Build/scripts.js status.')]
+    #[ReadTool(name: 'build_closure_preview', description: 'Compute the game build asset closure (included scenes + transitive asset:// dependencies), missing references, and Build/scripts.js status.')]
     public function previewBuildClosure(string $projectId): array
     {
         $index = $this->backend->listAssets($projectId);
@@ -108,7 +109,7 @@ final class BuildTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'asset_audit_references', description: 'Scan all text assets in a project to report broken asset:// references, missing files on disk, and unreferenced orphan assets.')]
+    #[ReadTool(name: 'asset_audit_references', description: 'Scan all text assets in a project to report broken asset:// references, missing files on disk, and unreferenced orphan assets.')]
     public function auditReferences(string $projectId): array
     {
         $index = $this->backend->listAssets($projectId);

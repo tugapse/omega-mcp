@@ -125,9 +125,9 @@ final class EngineValueFactory
     ): array {
         $t = [
             ...self::base('Transform'),
-            'position' => [(float) ($position[0] ?? 0.0), (float) ($position[1] ?? 0.0), (float) ($position[2] ?? 0.0)],
-            'rotation' => [(float) ($rotation[0] ?? 0.0), (float) ($rotation[1] ?? 0.0), (float) ($rotation[2] ?? 0.0)],
-            'scale' => [(float) ($scale[0] ?? 1.0), (float) ($scale[1] ?? 1.0), (float) ($scale[2] ?? 1.0)],
+            'position' => ValueShape::vector3($position, 'position'),
+            'rotation' => ValueShape::vector3($rotation, 'rotation'),
+            'scale' => ValueShape::vector3($scale, 'scale'),
         ];
         if ($parentTransformUuid !== null && $parentTransformUuid !== '') {
             $t['parent'] = $parentTransformUuid;

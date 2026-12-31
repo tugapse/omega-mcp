@@ -2,6 +2,9 @@
 
 namespace Omega\Mcp\Domain\Quality;
 
+use Omega\Mcp\Schema\EngineJson;
+use Omega\Mcp\Schema\ValueShape;
+
 /**
  * Pure domain model for Omega Editor .quality profile documents (format: "omega.quality", version: 1).
  */
@@ -15,7 +18,7 @@ final class QualityProfilesDocument
     private array $envelope;
 
     /** @param array<string, mixed> $envelope */
-    private function __construct(array $envelope)
+    private function __construct(array $envelope, private readonly EngineJson $json = new EngineJson())
     {
         if (($envelope['format'] ?? null) !== self::FORMAT) {
             throw new \InvalidArgumentException('Invalid .quality document: expected format "omega.quality".');
@@ -40,16 +43,9 @@ final class QualityProfilesDocument
 
     public static function fromJson(string $json): self
     {
-        try {
-            $decoded = json_decode($json, true, 128, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw new \InvalidArgumentException('Invalid .quality JSON: '.$e->getMessage(), 0, $e);
-        }
-        if (!is_array($decoded)) {
-            throw new \InvalidArgumentException('.quality document must be a JSON object.');
-        }
+        $reader = new EngineJson();
 
-        return new self($decoded);
+        return new self($reader->decode($json, '.quality'), $reader);
     }
 
     /** @param array<string, mixed> $patch */
@@ -57,6 +53,7 @@ final class QualityProfilesDocument
     {
         $data = is_array($this->envelope['data'] ?? null) ? $this->envelope['data'] : [];
         foreach ($patch as $key => $value) {
+            $value = ValueShape::fit($data[$key] ?? null, $value, (string) $key);
             $data[$key] = $value;
         }
         $this->envelope['data'] = $data;
@@ -70,6 +67,6 @@ final class QualityProfilesDocument
 
     public function toJson(): string
     {
-        return json_encode($this->envelope, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        return $this->json->encode($this->envelope, pretty: true);
     }
 }

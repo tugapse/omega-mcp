@@ -5,7 +5,8 @@ namespace Omega\Mcp\Mcp\Tool;
 use Omega\Mcp\Backend\OmegaBackendInterface;
 use Omega\Mcp\Domain\Prop\PropBinHeaderReader;
 use Omega\Mcp\Domain\Prop\PropRecipeDocument;
-use Mcp\Server\Capability\Attribute\McpTool;
+use Omega\Mcp\Mcp\Attribute\EditTool;
+use Omega\Mcp\Mcp\Attribute\ReadTool;
 
 /** MCP tools for Omega .prop recipes and .prop.bin (OPRP v1) header inspection. */
 final class PropTools
@@ -19,7 +20,7 @@ final class PropTools
      * @param array<string, mixed> $overrides Optional fields: recipe, seed, variants, material, collision, lod, shadows
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'prop_recipe_create', description: 'Create a .prop recipe document (omega.prop v1) under Props/ for generator: "rock", "grass", "tree", or "model".')]
+    #[EditTool(name: 'prop_recipe_create', description: 'Create a .prop recipe document (omega.prop v1) under Props/ for generator: "rock", "grass", "tree", or "model".')]
     public function createPropRecipe(
         string $projectId,
         string $name,
@@ -46,7 +47,7 @@ final class PropTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'prop_recipe_get', description: 'Read a .prop recipe document and report whether its baked .prop.bin companion exists and is up to date.')]
+    #[ReadTool(name: 'prop_recipe_get', description: 'Read a .prop recipe document and report whether its baked .prop.bin companion exists and is up to date.')]
     public function getPropRecipe(string $projectId, string $propAssetId): array
     {
         $index = $this->backend->listAssets($projectId);
@@ -88,7 +89,7 @@ final class PropTools
      * @param array<string, mixed> $patch Fields to update: recipe, category, seed, variants, material, collision, lod, shadows
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'prop_recipe_update', description: 'Update an existing .prop recipe document.')]
+    #[EditTool(name: 'prop_recipe_update', description: 'Update an existing .prop recipe document.')]
     public function updatePropRecipe(
         string $projectId,
         string $propAssetId,
@@ -107,7 +108,7 @@ final class PropTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'prop_bin_inspect', description: 'Inspect the binary OPRP v1 header of a baked .prop.bin file (footprint, collision, wind, LODs, vertex/index counts, embedded textures).')]
+    #[ReadTool(name: 'prop_bin_inspect', description: 'Inspect the binary OPRP v1 header of a baked .prop.bin file (footprint, collision, wind, LODs, vertex/index counts, embedded textures).')]
     public function inspectPropBin(string $projectId, string $propBinAssetId): array
     {
         $binary = $this->backend->readAssetBinary($projectId, $propBinAssetId);

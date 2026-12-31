@@ -6,7 +6,8 @@ use Omega\Mcp\Backend\OmegaBackendInterface;
 use Omega\Mcp\Domain\Cubemap\CubemapDocument;
 use Omega\Mcp\Domain\Project\ProjectSettingsDocument;
 use Omega\Mcp\Domain\Quality\QualityProfilesDocument;
-use Mcp\Server\Capability\Attribute\McpTool;
+use Omega\Mcp\Mcp\Attribute\EditTool;
+use Omega\Mcp\Mcp\Attribute\ReadTool;
 
 /** MCP tools for Project.project settings, .quality profiles, and .cubemap assets. */
 final class ProjectConfigTools
@@ -17,7 +18,7 @@ final class ProjectConfigTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'project_settings_read', description: 'Read Settings/Project.project (dimension 2d/3d, sortingLayers, physics, input action maps, loading screen).')]
+    #[ReadTool(name: 'project_settings_read', description: 'Read Settings/Project.project (dimension 2d/3d, sortingLayers, physics, input action maps, loading screen).')]
     public function readProjectSettings(string $projectId, ?string $virtualPath = null): array
     {
         $asset = $this->findByExtensionOrPath($projectId, 'project', $virtualPath);
@@ -44,7 +45,7 @@ final class ProjectConfigTools
      * @param array<string, mixed> $patch
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'project_settings_update', description: 'Create or patch Settings/Project.project (dimension, sortingLayers, physics, input, loading screen).')]
+    #[EditTool(name: 'project_settings_update', description: 'Create or patch Settings/Project.project (dimension, sortingLayers, physics, input, loading screen).')]
     public function updateProjectSettings(
         string $projectId,
         array $patch,
@@ -68,7 +69,7 @@ final class ProjectConfigTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'quality_profiles_read', description: 'Read the project .quality profiles document (Settings/Quality.quality or custom path).')]
+    #[ReadTool(name: 'quality_profiles_read', description: 'Read the project .quality profiles document (Settings/Quality.quality or custom path).')]
     public function readQualityProfiles(string $projectId, ?string $virtualPath = null): array
     {
         $asset = $this->findByExtensionOrPath($projectId, 'quality', $virtualPath);
@@ -95,7 +96,7 @@ final class ProjectConfigTools
      * @param array<string, mixed> $patch
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'quality_profiles_update', description: 'Create or update the project .quality profiles document.')]
+    #[EditTool(name: 'quality_profiles_update', description: 'Create or update the project .quality profiles document.')]
     public function updateQualityProfiles(
         string $projectId,
         array $patch,
@@ -122,7 +123,7 @@ final class ProjectConfigTools
      * @param array<string, string> $sides map of front/right/back/left/top/bottom -> asset://... URI
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'cubemap_create', description: 'Create a .cubemap asset (omega.cubemap v1) with canonical sides: front (-Z), right (+X), back (+Z), left (-X), top (+Y), bottom (-Y).')]
+    #[EditTool(name: 'cubemap_create', description: 'Create a .cubemap asset (omega.cubemap v1) with canonical sides: front (-Z), right (+X), back (+Z), left (-X), top (+Y), bottom (-Y).')]
     public function createCubemap(
         string $projectId,
         string $virtualPath,
@@ -139,7 +140,7 @@ final class ProjectConfigTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'cubemap_read', description: 'Read a .cubemap asset by assetId or virtualPath.')]
+    #[ReadTool(name: 'cubemap_read', description: 'Read a .cubemap asset by assetId or virtualPath.')]
     public function readCubemap(string $projectId, ?string $assetId = null, ?string $virtualPath = null): array
     {
         $asset = $this->resolveAsset($projectId, $assetId, $virtualPath);
@@ -157,7 +158,7 @@ final class ProjectConfigTools
      * @param array<string, string> $sides
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'cubemap_update', description: 'Update one or more sides (front, right, back, left, top, bottom) of an existing .cubemap asset.')]
+    #[EditTool(name: 'cubemap_update', description: 'Update one or more sides (front, right, back, left, top, bottom) of an existing .cubemap asset.')]
     public function updateCubemap(
         string $projectId,
         array $sides,
