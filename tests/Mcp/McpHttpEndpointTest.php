@@ -250,4 +250,12 @@ final class InMemoryFakeBackend implements OmegaBackendInterface
     {
         return ['status' => 'success', 'trashed' => 0];
     }
+
+    public function listPackages(): array { return []; }
+    public function createPackage(array $payload): array { return ['id' => 'pkg-1', ...$payload]; }
+    public function publishPackage(string $packageId, array $payload): array { return ['id' => $packageId, 'version' => 2]; }
+    public function updatePackage(string $packageId, array $payload): array { return ['id' => $packageId, ...$payload]; }
+    public function deletePackage(string $packageId): array { return ['status' => 'success']; }
+    public function listInstalledPackages(string $projectId): array { return []; }
+    public function installPackage(string $projectId, string $packageId): array { return ['packageId' => $packageId, 'version' => 1, 'added' => 1, 'updated' => 0, 'scripts' => []]; }
 }

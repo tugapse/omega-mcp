@@ -179,6 +179,41 @@ final class HttpApiBackend implements OmegaBackendInterface
         return $this->jsonRequest('DELETE', "/projects/$projectId/assets/folders?path=".rawurlencode($path));
     }
 
+    public function listPackages(): array
+    {
+        return $this->jsonRequest('GET', '/packages');
+    }
+
+    public function createPackage(array $payload): array
+    {
+        return $this->jsonRequest('POST', '/packages', ['json' => $payload]);
+    }
+
+    public function publishPackage(string $packageId, array $payload): array
+    {
+        return $this->jsonRequest('PUT', "/packages/$packageId/contents", ['json' => $payload]);
+    }
+
+    public function updatePackage(string $packageId, array $payload): array
+    {
+        return $this->jsonRequest('PATCH', "/packages/$packageId", ['json' => $payload]);
+    }
+
+    public function deletePackage(string $packageId): array
+    {
+        return $this->jsonRequest('DELETE', "/packages/$packageId");
+    }
+
+    public function listInstalledPackages(string $projectId): array
+    {
+        return $this->jsonRequest('GET', "/projects/$projectId/packages");
+    }
+
+    public function installPackage(string $projectId, string $packageId): array
+    {
+        return $this->jsonRequest('POST', "/projects/$projectId/packages/$packageId");
+    }
+
     /**
      * @param array<string, mixed> $options
      * @return array<string, mixed>

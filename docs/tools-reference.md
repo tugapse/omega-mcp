@@ -115,6 +115,34 @@ All write tools targeting text assets accept an optional `expectedSha256` parame
 | `build_closure_preview` | Compute transitive game build asset closure, estimated size, missing refs, and `Build/scripts.js` status. |
 | `asset_audit_references` | Scan all text assets for broken `asset://` refs, missing disk files, and orphan assets. |
 
+### 12. Project Settings, Quality Profiles & Cubemaps (`ProjectConfigTools`)
+| Tool | Description |
+|---|---|
+| `project_settings_read` | Read `Settings/Project.project` (`omega.project` v1: dimension, sortingLayers, physics, input, loading screen). |
+| `project_settings_update` | Create or patch `Settings/Project.project`. |
+| `quality_profiles_read` | Read the project `.quality` profiles document (`omega.quality` v1). |
+| `quality_profiles_update` | Create or update the project `.quality` profiles document. |
+| `cubemap_create` | Create a `.cubemap` asset (`omega.cubemap` v1) with canonical sides (`front`, `right`, `back`, `left`, `top`, `bottom`). |
+| `cubemap_read` | Read a `.cubemap` asset. |
+| `cubemap_update` | Update one or more sides of an existing `.cubemap` asset. |
+
+### 13. Visual Scripts & Shader Graphs (`GraphTools`)
+| Tool | Description |
+|---|---|
+| `vscript_inspect` | Inspect a `.vscript` (`omega.vscript` v1) document: variables, events, node counts, and groups. |
+| `shadergraph_inspect` | Inspect a `.shadergraph` or `.shadernode` document: properties, HDR/controls, vertex stage, cubemaps, and node counts. |
+
+### 14. Asset Package Library (`PackageTools`)
+| Tool | Description |
+|---|---|
+| `package_list` | List all reusable asset packages in the authenticated user's library. |
+| `package_create` | Create a new library package from project assets. |
+| `package_publish` | Publish a new version of an existing library package. |
+| `package_update` | Update a library package's name and/or description. |
+| `package_delete` | Delete a package from the library (`confirm=true`). |
+| `package_installed` | List packages installed in a project and their versions. |
+| `package_install` | Install or update a library package into a project. |
+
 ---
 
 ## MCP Resources

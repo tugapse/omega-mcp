@@ -44,6 +44,12 @@ final class PropBinHeaderReader
             'format' => self::MAGIC,
             'version' => $version,
             'sizeBytes' => $totalBytes,
+            'summary' => [
+                'metres' => $header['metres'] ?? null,
+                'repeatsUp' => $header['repeatsUp'] ?? false,
+                'hasHull' => isset($header['hull']),
+                'tint' => $header['tint'] ?? null,
+            ],
             'header' => $header,
         ];
     }
