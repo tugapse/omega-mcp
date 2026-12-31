@@ -14,6 +14,7 @@
 - Support for TypeScript scripts under `Packages/` in `ScriptPathHelper` and `ScriptTools`, plus updated `AssetClosureCalculator` extensions and editor-only rules (`vscript`, `shadergraph`, `shadernode`, `quality`, `project`, `cubemap`, `anim`).
 - New MCP tools: `project_settings_read`/`update`, `quality_profiles_read`/`update`, `cubemap_create`/`read`/`update`, `vscript_inspect`, `shadergraph_inspect`, and library package tools (`package_list`, `package_create`, `package_publish`, `package_update`, `package_delete`, `package_installed`, `package_install`).
 - Updated `omega://docs/scripting-rules`, `omega://docs/behaviours`, and `write_omega_behaviour` prompt for Engine 10.1.
+- Added the `guide/` documentation suite (`getting-started`, `scenes-and-behaviours`, `terrain-and-props`, `scripts-and-packages`, `project-config-and-build`) and updated `README.md` and `docs/tools-reference.md` for Engine 10.1 / Editor 0.39 / API 1.18.
 
 ### Fixed
 
