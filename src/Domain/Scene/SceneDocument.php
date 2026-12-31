@@ -30,7 +30,7 @@ final class SceneDocument
             EntityFactory::create('DirectionalLight', 'Directional Light', [0.0, 10.0, 0.0], [50.0, -30.0, 0.0]),
         ];
         if ($withMainCamera) {
-            $objects[] = EntityFactory::create('Camera', 'Main Camera', [0.0, 3.0, 8.0], [-15.0, 0.0, 0.0], [1.0, 1.0, 1.0], null, ['isMain' => true]);
+            $objects[] = EntityFactory::create('Camera', 'Main Camera', [0.0, 3.0, 8.0], [15.0, 180.0, 0.0], [1.0, 1.0, 1.0], null, ['isMain' => true]);
         }
 
         return new self([

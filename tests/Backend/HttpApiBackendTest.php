@@ -36,6 +36,23 @@ final class HttpApiBackendTest extends TestCase
         $backend->getProject('missing');
     }
 
+    public function testLinksOfTheApiCanBeReachedFromOutsideOfDocker(): void
+    {
+        $asked = [];
+        $http = new MockHttpClient(function (string $method, string $url) use (&$asked): MockResponse {
+            $asked[] = "$method $url";
+
+            return new MockResponse(json_encode(['url' => 'http://host.docker.internal:8080/api/transfers/abc', 'filename' => 'a.omega.zip', 'expiresAt' => 'x']));
+        });
+        $tokens = new TokenContext();
+        $tokens->set('omg_pat_abc_123');
+        $backend = new HttpApiBackend($http, $tokens, 'http://host.docker.internal:8080/api');
+
+        self::assertSame('http://localhost:8080/api/transfers/abc', $backend->createExportLink('p1')['url']);
+        self::assertSame('http://localhost:8080/api/transfers/abc', $backend->createImportLink('Copy')['url']);
+        self::assertSame(['POST http://host.docker.internal:8080/api/projects/p1/export-link', 'POST http://host.docker.internal:8080/api/projects/import-link'], $asked);
+    }
+
     public function testWriteAssetTextDetectsSha256Conflict(): void
     {
         $http = new MockHttpClient([

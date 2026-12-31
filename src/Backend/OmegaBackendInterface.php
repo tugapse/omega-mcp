@@ -34,6 +34,20 @@ interface OmegaBackendInterface
     /** @return array<string, mixed> */
     public function deleteProject(string $projectId): array;
 
+    /**
+     * A link to download the project as a zip: it works once, for a few minutes, and needs no token.
+     *
+     * @return array{url: string, filename: string, expiresAt: string}
+     */
+    public function createExportLink(string $projectId): array;
+
+    /**
+     * A link to send such a zip to (multipart/form-data, field "file"), which makes a new project.
+     *
+     * @return array{url: string, expiresAt: string}
+     */
+    public function createImportLink(?string $name = null): array;
+
     /** @return array<string, mixed> */
     public function getProjectRevision(string $projectId): array;
 
