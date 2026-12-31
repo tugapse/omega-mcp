@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Build;
+namespace Omega\Mcp\Domain\Build;
 
 /**
  * Pure domain model for Build/settings.json matching omega-editor's BuildSettingsFile.

@@ -1,21 +1,21 @@
 <?php
 
-namespace App\Tests\Domain;
+namespace Omega\Mcp\Tests\Domain;
 
-use App\Domain\Behaviour\BehaviourFactory;
-use App\Domain\Behaviour\MaterialFactory;
-use App\Domain\Build\AssetClosureCalculator;
-use App\Domain\Cubemap\CubemapDocument;
-use App\Domain\Graph\GraphDocumentInspector;
-use App\Domain\Project\ProjectSettingsDocument;
-use App\Domain\Prop\PropBinHeaderReader;
-use App\Domain\Prop\PropRecipeDocument;
-use App\Domain\Quality\QualityProfilesDocument;
-use App\Domain\Scene\EntityFactory;
-use App\Domain\Scene\SceneDocument;
-use App\Domain\Script\ScriptPathHelper;
-use App\Domain\Terrain\TerrainHelper;
-use App\Schema\EngineValueFactory;
+use Omega\Mcp\Domain\Behaviour\BehaviourFactory;
+use Omega\Mcp\Domain\Behaviour\MaterialFactory;
+use Omega\Mcp\Domain\Build\AssetClosureCalculator;
+use Omega\Mcp\Domain\Cubemap\CubemapDocument;
+use Omega\Mcp\Domain\Graph\GraphDocumentInspector;
+use Omega\Mcp\Domain\Project\ProjectSettingsDocument;
+use Omega\Mcp\Domain\Prop\PropBinHeaderReader;
+use Omega\Mcp\Domain\Prop\PropRecipeDocument;
+use Omega\Mcp\Domain\Quality\QualityProfilesDocument;
+use Omega\Mcp\Domain\Scene\EntityFactory;
+use Omega\Mcp\Domain\Scene\SceneDocument;
+use Omega\Mcp\Domain\Script\ScriptPathHelper;
+use Omega\Mcp\Domain\Terrain\TerrainHelper;
+use Omega\Mcp\Schema\EngineValueFactory;
 use PHPUnit\Framework\TestCase;
 
 final class Engine10ParityTest extends TestCase

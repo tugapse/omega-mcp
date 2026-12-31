@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Mcp\Resource;
+namespace Omega\Mcp\Mcp\Resource;
 
-use App\Backend\OmegaBackendInterface;
+use Omega\Mcp\Backend\OmegaBackendInterface;
 use Mcp\Server\Capability\Attribute\McpResource;
 
 /** Read-only MCP resources exposing user projects and Omega Engine 10.1 scripting rules. */

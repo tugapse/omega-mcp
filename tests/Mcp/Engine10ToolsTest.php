@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Tests\Mcp;
+namespace Omega\Mcp\Tests\Mcp;
 
-use App\Mcp\Tool\GraphTools;
-use App\Mcp\Tool\PackageTools;
-use App\Mcp\Tool\ProjectConfigTools;
+use Omega\Mcp\Mcp\Tool\GraphTools;
+use Omega\Mcp\Mcp\Tool\PackageTools;
+use Omega\Mcp\Mcp\Tool\ProjectConfigTools;
 use PHPUnit\Framework\TestCase;
 
 final class Engine10ToolsTest extends TestCase

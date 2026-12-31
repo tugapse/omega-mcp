@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Mcp\Tool;
+namespace Omega\Mcp\Mcp\Tool;
 
-use App\Backend\OmegaBackendInterface;
-use App\Domain\Script\ScriptPathHelper;
-use App\Domain\Script\ScriptTemplates;
+use Omega\Mcp\Backend\OmegaBackendInterface;
+use Omega\Mcp\Domain\Script\ScriptPathHelper;
+use Omega\Mcp\Domain\Script\ScriptTemplates;
 use Mcp\Server\Capability\Attribute\McpTool;
 
 /** MCP tools for Omega TypeScript scripts under Scripts/ and Build/scripts.js status. */

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Mcp\Prompt;
+namespace Omega\Mcp\Mcp\Prompt;
 
 use Mcp\Server\Capability\Attribute\McpPrompt;
 

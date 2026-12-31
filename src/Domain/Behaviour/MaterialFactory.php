@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Behaviour;
+namespace Omega\Mcp\Domain\Behaviour;
 
-use App\Schema\EngineValueFactory;
+use Omega\Mcp\Schema\EngineValueFactory;
 
 /** Builds Omega Engine 10.x Shader + Material JSON structures. */
 final class MaterialFactory

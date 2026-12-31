@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Behaviour;
+namespace Omega\Mcp\Domain\Behaviour;
 
-use App\Schema\EngineValueFactory;
+use Omega\Mcp\Schema\EngineValueFactory;
 
 /**
  * Factory for Omega Engine UI behaviours (screen/world-space UI and loading screens).

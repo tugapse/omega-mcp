@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Domain\Prefab;
+namespace Omega\Mcp\Domain\Prefab;
 
-use App\Domain\Scene\SceneDocument;
-use App\Schema\EngineValueFactory;
+use Omega\Mcp\Domain\Scene\SceneDocument;
+use Omega\Mcp\Schema\EngineValueFactory;
 
 /**
  * Pure domain model for an Omega Engine .prefab (PrefabData v1) document.

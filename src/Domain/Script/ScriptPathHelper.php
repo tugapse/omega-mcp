@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Script;
+namespace Omega\Mcp\Domain\Script;
 
 /** Pure helpers for Omega TypeScript script virtual paths under Scripts/ or Packages/. */
 final class ScriptPathHelper

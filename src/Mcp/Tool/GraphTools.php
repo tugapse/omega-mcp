@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Mcp\Tool;
+namespace Omega\Mcp\Mcp\Tool;
 
-use App\Backend\OmegaBackendInterface;
-use App\Domain\Graph\GraphDocumentInspector;
+use Omega\Mcp\Backend\OmegaBackendInterface;
+use Omega\Mcp\Domain\Graph\GraphDocumentInspector;
 use Mcp\Server\Capability\Attribute\McpTool;
 
 /** MCP tools for inspecting Visual Scripts (.vscript) and Shader Graphs (.shadergraph / .shadernode). */

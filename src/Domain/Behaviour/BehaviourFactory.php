@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Behaviour;
+namespace Omega\Mcp\Domain\Behaviour;
 
-use App\Schema\EngineValueFactory;
+use Omega\Mcp\Schema\EngineValueFactory;
 
 /**
  * Facade creating valid Omega Engine 10.x EntityBehaviour JSON structures

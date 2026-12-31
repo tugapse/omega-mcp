@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Tests\Domain;
+namespace Omega\Mcp\Tests\Domain;
 
-use App\Domain\Behaviour\BehaviourFactory;
-use App\Domain\Prefab\PrefabDocument;
-use App\Domain\Prefab\PrefabHash;
-use App\Domain\Scene\EntityFactory;
-use App\Domain\Scene\PrimitiveMeshFactory;
-use App\Domain\Scene\SceneDocument;
+use Omega\Mcp\Domain\Behaviour\BehaviourFactory;
+use Omega\Mcp\Domain\Prefab\PrefabDocument;
+use Omega\Mcp\Domain\Prefab\PrefabHash;
+use Omega\Mcp\Domain\Scene\EntityFactory;
+use Omega\Mcp\Domain\Scene\PrimitiveMeshFactory;
+use Omega\Mcp\Domain\Scene\SceneDocument;
 use PHPUnit\Framework\TestCase;
 
 final class PrefabDocumentTest extends TestCase

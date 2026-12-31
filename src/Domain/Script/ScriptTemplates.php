@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Script;
+namespace Omega\Mcp\Domain\Script;
 
 /** Generates valid Omega Engine TypeScript script templates. */
 final class ScriptTemplates

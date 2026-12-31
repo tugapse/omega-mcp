@@ -16,6 +16,7 @@
 - Updated `omega://docs/scripting-rules`, `omega://docs/behaviours`, and `write_omega_behaviour` prompt for Engine 10.1.
 - Added the `guide/` documentation suite (`getting-started`, `scenes-and-behaviours`, `terrain-and-props`, `scripts-and-packages`, `project-config-and-build`) and updated `README.md` and `docs/tools-reference.md` for Engine 10.1 / Editor 0.39 / API 1.18.
 - Added HTTP JSON-RPC integration tests (`tests/Mcp/Engine10HttpIntegrationTest.php`) and live end-to-end tests against a real `omega-api` + `omega-mcp` stack (`tests/E2E/LiveApiMcpE2eTest.php`).
+- Converted `tugapse/omega-mcp` into a reusable Composer library (`Omega\Mcp\` namespace, package-relative tool discovery in `McpServerFactory`) so `omega-api` can embed `/mcp` directly in-process while keeping standalone HTTP/`stdio` mode intact.
 
 ### Fixed
 

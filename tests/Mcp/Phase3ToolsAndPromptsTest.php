@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Tests\Mcp;
+namespace Omega\Mcp\Tests\Mcp;
 
-use App\Backend\OmegaBackendInterface;
+use Omega\Mcp\Backend\OmegaBackendInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class Phase3ToolsAndPromptsTest extends WebTestCase

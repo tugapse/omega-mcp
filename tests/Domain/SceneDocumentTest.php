@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Tests\Domain;
+namespace Omega\Mcp\Tests\Domain;
 
-use App\Domain\Behaviour\BehaviourFactory;
-use App\Domain\Scene\EntityFactory;
-use App\Domain\Scene\PrimitiveMeshFactory;
-use App\Domain\Scene\SceneDocument;
-use App\Domain\Scene\SceneValidator;
+use Omega\Mcp\Domain\Behaviour\BehaviourFactory;
+use Omega\Mcp\Domain\Scene\EntityFactory;
+use Omega\Mcp\Domain\Scene\PrimitiveMeshFactory;
+use Omega\Mcp\Domain\Scene\SceneDocument;
+use Omega\Mcp\Domain\Scene\SceneValidator;
 use PHPUnit\Framework\TestCase;
 
 final class SceneDocumentTest extends TestCase

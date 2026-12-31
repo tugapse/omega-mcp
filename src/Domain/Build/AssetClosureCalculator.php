@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Build;
+namespace Omega\Mcp\Domain\Build;
 
 /**
  * Pure reference scanner and transitive asset closure calculator matching omega-editor's src/game-build/.
