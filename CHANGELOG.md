@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `project_export` and `project_import`: a whole project as a zip, through single-use links that the agent opens with `curl`. `OmegaBackendInterface` has two new methods, `createExportLink` and `createImportLink`, and the API must be 1.20 or newer.
+
+### Fixed
+
+- `scene_create`: the main camera looked away from the middle of the scene.
+- New tools were not seen after an update: the list of tools stayed in the cache.
+
 ## 0.2.0 (2026-12-31)
 
 ### Added

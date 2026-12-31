@@ -109,6 +109,24 @@ final class ProjectTools
     }
 
     /** @return array<string, mixed> */
+    #[McpTool(name: 'project_export', description: 'Export a whole project (scenes, scripts, all files) as a zip. Returns a link and the shell command that downloads it: run the command, the zip does not pass through this server\'s answers. The link works once and expires in a few minutes. Send the zip to project_import, on this or on another Omega server.')]
+    public function exportProject(string $projectId): array
+    {
+        $link = $this->backend->createExportLink($projectId);
+
+        return [...$link, 'command' => sprintf('curl --fail-with-body -o %s %s', escapeshellarg($link['filename']), escapeshellarg($link['url']))];
+    }
+
+    /** @return array<string, mixed> */
+    #[McpTool(name: 'project_import', description: 'Import a zip made by project_export (or by the editor) as a NEW project; no project is changed. Returns a link and the shell command that sends the zip: put the path of the zip in it and run it, and it answers with the new project. The link works once and expires in a few minutes. name replaces the name in the zip.')]
+    public function importProject(?string $name = null): array
+    {
+        $link = $this->backend->createImportLink($name);
+
+        return [...$link, 'command' => sprintf('curl --fail-with-body -F file=@project.omega.zip %s', escapeshellarg($link['url']))];
+    }
+
+    /** @return array<string, mixed> */
     #[McpTool(name: 'project_delete', description: 'Permanently delete a project and all its files. Requires confirm=true and exact confirmName matching the project name.')]
     public function deleteProject(string $projectId, bool $confirm = false, string $confirmName = ''): array
     {

@@ -1,6 +1,6 @@
 # Omega MCP Tools, Resources & Prompts Reference
 
-Complete catalog exposed by `omega-mcp` (63 tools, 3 resources, 3 prompts).
+Complete catalog exposed by `omega-mcp` (81 tools, 3 resources, 3 prompts).
 
 All write tools targeting text assets accept an optional `expectedSha256` parameter to detect concurrent edits and return a `409 Conflict` error instead of silently overwriting changes.
 
@@ -17,6 +17,8 @@ All write tools targeting text assets accept an optional `expectedSha256` parame
 | `project_create` | Create a project (optional `template`, `description`, `version`, `environment`). |
 | `project_update` | Update `name`, `description`, `status`, `startScene`, `version`, or `environment`. |
 | `project_duplicate` | Duplicate a project with fresh UUIDs and rewritten `asset://` references. |
+| `project_export` | A single-use link (and the `curl` command) to download a whole project as a zip. |
+| `project_import` | A single-use link (and the `curl` command) to send such a zip to; makes a new project (optional `name`). |
 | `project_delete` | Permanently delete a project (requires `confirm=true` and exact `confirmName`). |
 | `project_revision` | Get the lightweight revision stamp of a project. |
 
