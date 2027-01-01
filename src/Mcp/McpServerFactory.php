@@ -13,7 +13,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 final class McpServerFactory
 {
     private const DISCOVERED = ['Mcp/Tool', 'Mcp/Resource', 'Mcp/Prompt'];
-    public const VERSION = '0.3.0';
+    public const VERSION = '0.4.0';
     private const INSTRUCTIONS = <<<'TEXT'
         Projects of the Omega game engine: scenes, prefabs, scripts and other assets.
         - Find ids first: project_list, then asset_list (compact=true, with type or search), then scene_summary (parent, search or behaviour narrow a big scene).
