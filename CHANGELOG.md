@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.0 (2027-01-01)
+
+### Added
+
+- `scene_edit`: many operations on a scene in one call, saved together or not at all.
+- Errors reach the client with their reason, in place of "Error while executing tool".
+- Each tool says if it only reads, edits or destroys (MCP annotations), and the server has instructions for the agent.
+- `warnings` in the answers of scene edits: properties without effect, script classes without a file.
+- `asset_list` and `script_list`: `compact`, `limit` and `offset`.
+
+### Changed
+
+- `scene_summary` answers 100 entities at a time (`limit`, `offset`, `nextOffset`) and can be narrowed with `parent`, `search` and `behaviour`.
+- An entity name that several entities have is refused with their UUIDs; before, the first one was taken. The same for the class of a behaviour the entity has more than once.
+- Unknown fields, positions without three numbers and values of the wrong type are refused; before, they were skipped or became zero.
+- `behaviour_update` keeps the shape of the field (colours, ranges, vectors) and merges into an object with a class.
+- Answers are compact JSON, and scenes and prefabs are saved compact, as the editor does.
+
+### Fixed
+
+- Empty objects of a document became lists when it was saved, and the engine then lost what it put in them (`prefabIds` of the entities, for one).
+- `asset_write_text` could replace a scene with a text that is not one.
+- `audio_emitter_configure` on an existing emitter reset the settings that were not given.
+- `entity_duplicate`: prefab ids, bones and entity fields of the copy still pointed at the original.
+- `entity_delete` without the descendants left the children with a parent that did not exist.
+- Broken `Build/sound.json` and `Build/settings.json` were replaced with the defaults.
+
 ## 0.3.0 (2026-12-31)
 
 ### Added

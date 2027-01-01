@@ -2,6 +2,9 @@
 
 namespace Omega\Mcp\Domain\Build;
 
+use Omega\Mcp\Schema\EngineJson;
+use Omega\Mcp\Schema\KnownFields;
+
 /**
  * Pure domain model for Build/settings.json matching omega-editor's BuildSettingsFile.
  */
@@ -13,7 +16,7 @@ final class BuildSettingsDocument
     private array $data;
 
     /** @param array<string, mixed> $data */
-    private function __construct(array $data)
+    private function __construct(array $data, private readonly EngineJson $json = new EngineJson())
     {
         $bg = $data['background'] ?? null;
         $this->data = [
@@ -30,14 +33,15 @@ final class BuildSettingsDocument
 
     public static function fromJson(string $json): self
     {
-        $decoded = json_decode($json, true);
+        $reader = new EngineJson();
 
-        return new self(is_array($decoded) ? $decoded : []);
+        return new self($reader->decode($json, 'Build/settings.json'), $reader);
     }
 
     /** @param array<string, mixed> $patch */
     public function update(array $patch): void
     {
+        KnownFields::require($patch, ['excludedScenes', 'include', 'background'], 'Build/settings.json');
         if (isset($patch['excludedScenes']) && is_array($patch['excludedScenes'])) {
             $this->data['excludedScenes'] = array_values(array_unique(array_map('strval', $patch['excludedScenes'])));
         }
@@ -58,6 +62,6 @@ final class BuildSettingsDocument
 
     public function toJson(): string
     {
-        return json_encode($this->data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        return $this->json->encode($this->data, pretty: true);
     }
 }

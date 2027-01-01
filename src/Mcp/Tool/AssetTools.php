@@ -3,7 +3,11 @@
 namespace Omega\Mcp\Mcp\Tool;
 
 use Omega\Mcp\Backend\OmegaBackendInterface;
-use Mcp\Server\Capability\Attribute\McpTool;
+use Omega\Mcp\Domain\Asset\TextAssetGuard;
+use Omega\Mcp\Mcp\Attribute\DestructiveTool;
+use Omega\Mcp\Mcp\Attribute\EditTool;
+use Omega\Mcp\Mcp\Attribute\ReadTool;
+use Omega\Mcp\Mcp\Page;
 
 /** MCP tools for Omega project assets, folders, trash, and references. */
 final class AssetTools
@@ -14,13 +18,16 @@ final class AssetTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'asset_list', description: 'List assets and folders in a project. Optional filters: type, dir, search substring, includeTrash.')]
+    #[ReadTool(name: 'asset_list', description: 'List assets and folders in a project. Optional filters: type, dir, search substring, includeTrash. In a big project pass compact=true (id, path, type and size only) and limit; nextOffset in the answer is the offset of the next part.')]
     public function listAssets(
         string $projectId,
         ?string $type = null,
         ?string $dir = null,
         ?string $search = null,
         bool $includeTrash = false,
+        bool $compact = false,
+        ?int $limit = null,
+        int $offset = 0,
     ): array {
         $index = $this->backend->listAssets($projectId);
         $assets = $index['assets'];
@@ -37,11 +44,13 @@ final class AssetTools
             $assets = array_filter($assets, static fn (array $a) => str_contains(strtolower((string) ($a['virtualPath'] ?? '')), $needle));
         }
 
+        $page = Page::of(array_values($assets), $limit, $offset);
         $result = [
             'projectId' => $index['projectId'],
             'totalAssets' => count($assets),
             'folders' => $index['folders'],
-            'assets' => array_values($assets),
+            'assets' => $compact ? Page::compactAssets($page['items']) : $page['items'],
+            ...$page['next'],
         ];
 
         if ($includeTrash) {
@@ -52,7 +61,7 @@ final class AssetTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'asset_read_text', description: 'Read text content of a project asset by assetId or virtualPath. Optional 1-based startLine/endLine slicing.')]
+    #[ReadTool(name: 'asset_read_text', description: 'Read text content of a project asset by assetId or virtualPath. Optional 1-based startLine/endLine slicing.')]
     public function readAssetText(
         string $projectId,
         ?string $assetId = null,
@@ -82,7 +91,7 @@ final class AssetTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'asset_write_text', description: 'Create or update a text asset by assetId or virtualPath. Pass expectedSha256 when updating to prevent overwriting concurrent edits.')]
+    #[DestructiveTool(name: 'asset_write_text', description: 'Create or update a text asset by assetId or virtualPath. Pass expectedSha256 when updating to prevent overwriting concurrent edits.')]
     public function writeAssetText(
         string $projectId,
         string $text,
@@ -92,11 +101,15 @@ final class AssetTools
         ?string $expectedSha256 = null,
     ): array {
         if ($assetId !== null && $assetId !== '') {
+            TextAssetGuard::check((string) $this->resolveAsset($projectId, $assetId, null)['virtualPath'], $text);
+
             return $this->backend->writeAssetText($projectId, $assetId, $text, $expectedSha256);
         }
         if ($virtualPath === null || trim($virtualPath) === '') {
             throw new \InvalidArgumentException('Either assetId or virtualPath must be provided.');
         }
+
+        TextAssetGuard::check($virtualPath, $text);
 
         $existing = $this->findByPath($projectId, $virtualPath);
         if ($existing !== null) {
@@ -107,7 +120,7 @@ final class AssetTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'asset_upload_base64', description: 'Upload a binary asset encoded as base64 to virtualPath. onConflict: "fail" (default), "rename", or "replace".')]
+    #[DestructiveTool(name: 'asset_upload_base64', description: 'Upload a binary asset encoded as base64 to virtualPath. onConflict: "fail" (default), "rename", or "replace".')]
     public function uploadAssetBase64(
         string $projectId,
         string $virtualPath,
@@ -124,7 +137,7 @@ final class AssetTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'asset_move', description: 'Move, rename, or retype an asset. onConflict: "fail" (default) or "rename".')]
+    #[EditTool(name: 'asset_move', description: 'Move, rename, or retype an asset. onConflict: "fail" (default) or "rename".')]
     public function moveAsset(
         string $projectId,
         string $assetId,
@@ -144,7 +157,7 @@ final class AssetTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'asset_delete', description: 'Move an asset to trash, or permanently delete it if permanent=true and confirm=true.')]
+    #[DestructiveTool(name: 'asset_delete', description: 'Move an asset to trash, or permanently delete it if permanent=true and confirm=true.')]
     public function deleteAsset(string $projectId, string $assetId, bool $permanent = false, bool $confirm = false): array
     {
         if ($permanent && !$confirm) {
@@ -155,35 +168,35 @@ final class AssetTools
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'asset_restore', description: 'Restore a trashed asset back to its original path.')]
+    #[EditTool(name: 'asset_restore', description: 'Restore a trashed asset back to its original path.')]
     public function restoreAsset(string $projectId, string $assetId): array
     {
         return $this->backend->restoreAsset($projectId, $assetId);
     }
 
     /** @return list<array<string, mixed>> */
-    #[McpTool(name: 'asset_usages', description: 'Find all text assets in the project referencing asset://<assetId>.')]
+    #[ReadTool(name: 'asset_usages', description: 'Find all text assets in the project referencing asset://<assetId>.')]
     public function getAssetUsages(string $projectId, string $assetId): array
     {
         return $this->backend->getAssetUsages($projectId, $assetId);
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'folder_create', description: 'Create an explicit folder in the project.')]
+    #[EditTool(name: 'folder_create', description: 'Create an explicit folder in the project.')]
     public function createFolder(string $projectId, string $path): array
     {
         return $this->backend->createFolder($projectId, $path);
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'folder_move', description: 'Move or rename a folder and all assets inside it.')]
+    #[EditTool(name: 'folder_move', description: 'Move or rename a folder and all assets inside it.')]
     public function moveFolder(string $projectId, string $from, string $to): array
     {
         return $this->backend->moveFolder($projectId, $from, $to);
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'folder_delete', description: 'Delete a folder and move its contained assets to trash.')]
+    #[DestructiveTool(name: 'folder_delete', description: 'Delete a folder and move its contained assets to trash.')]
     public function deleteFolder(string $projectId, string $path): array
     {
         return $this->backend->deleteFolder($projectId, $path);
@@ -202,7 +215,9 @@ final class AssetTools
             }
         }
 
-        throw new \InvalidArgumentException('Asset not found in project.');
+        throw new \InvalidArgumentException(($assetId ?? '') === '' && ($virtualPath ?? '') === ''
+            ? 'Either assetId or virtualPath must be provided.'
+            : sprintf("Asset '%s' not found in project. asset_list finds assets by name.", ($assetId ?? '') !== '' ? $assetId : $virtualPath));
     }
 
     /** @return array<string, mixed>|null */

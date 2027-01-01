@@ -2,6 +2,7 @@
 
 namespace Omega\Mcp\Domain\Terrain;
 
+use Omega\Mcp\Schema\EngineJson;
 use Omega\Mcp\Schema\EngineValueFactory;
 
 /**
@@ -16,7 +17,7 @@ final class ReliefRecipeDocument
     private array $envelope;
 
     /** @param array<string, mixed> $envelope */
-    private function __construct(array $envelope)
+    private function __construct(array $envelope, private readonly EngineJson $json = new EngineJson())
     {
         if (($envelope['format'] ?? null) !== self::FORMAT) {
             throw new \InvalidArgumentException('Invalid .relief document: expected format "omega.relief".');
@@ -40,16 +41,9 @@ final class ReliefRecipeDocument
 
     public static function fromJson(string $json): self
     {
-        try {
-            $decoded = json_decode($json, true, 128, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw new \InvalidArgumentException('Invalid .relief JSON: '.$e->getMessage(), 0, $e);
-        }
-        if (!is_array($decoded)) {
-            throw new \InvalidArgumentException('.relief document must be a JSON object.');
-        }
+        $reader = new EngineJson();
 
-        return new self($decoded);
+        return new self($reader->decode($json, '.relief'), $reader);
     }
 
     /** @param list<array<string, mixed>> $layers */
@@ -66,7 +60,7 @@ final class ReliefRecipeDocument
 
     public function toJson(): string
     {
-        return json_encode($this->envelope, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        return $this->json->encode($this->envelope, pretty: true);
     }
 
     /** @return array<string, mixed> */

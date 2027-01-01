@@ -45,7 +45,7 @@ Build an Omega scene in project `{$projectId}` based on this brief: {$brief}.
 Workflow:
 1. Inspect existing assets/prefabs with `asset_list` and `omega://docs/behaviours`.
 2. Create or inspect the target scene (`scene_create` / `scene_summary`).
-3. Place geometry (`entity_create_primitive` / `prefab_instantiate`), lights, camera, physics (`RigidBodyBehaviour`/`ColliderBehaviour`), and 3D audio (`audio_emitter_configure`).
+3. Place geometry, many pieces per call with `scene_edit` (operations `create_primitive` / `instantiate_prefab`), lights, camera, physics (`RigidBodyBehaviour`/`ColliderBehaviour`), and 3D audio (`audio_emitter_configure`).
 4. Run `scene_validate` at the end and fix any reported errors or warnings.
 PROMPT,
         ]];

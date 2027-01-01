@@ -29,6 +29,23 @@ Query `omega://docs/behaviours` for the live catalog grouped by category:
 
 Custom script behaviours (from `Scripts/`, `Packages/`, or `.vscript`) are attached by passing their registered `className` to `behaviour_add`.
 
+## Many changes at once
+
+`scene_edit` takes a list of operations and saves the scene once. If one fails, nothing is saved and the answer names it:
+
+```json
+[
+  { "op": "create", "name": "House", "position": [4, 0, 0], "as": "house" },
+  { "op": "create_primitive", "primitive": "cube", "name": "Wall", "parentEntity": "$house", "addCollider": true },
+  { "op": "update", "entity": "Main Camera", "updates": { "position": [0, 5, 12] } }
+]
+```
+
+## Errors and warnings
+
+- A call that cannot be done answers with `isError` and the reason: an unknown field (with the fields there are), a position without three numbers, a text where a number goes, a name that several entities have (with their UUIDs).
+- `warnings` in an answer are about things that were saved but may not do what was meant: a property without effect, a script class with no file.
+
 ## Validation
 
 Always finish scene edits with `scene_validate` to verify transform hierarchy integrity (no orphan parents or cycles), active main camera presence, and valid `asset://<uuid>` references.

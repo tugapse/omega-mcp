@@ -2,6 +2,7 @@
 
 namespace Omega\Mcp\Mcp;
 
+use Mcp\Server\Capability\Registry\ReferenceHandler;
 use Mcp\Server\Server;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
@@ -12,7 +13,17 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 final class McpServerFactory
 {
     private const DISCOVERED = ['Mcp/Tool', 'Mcp/Resource', 'Mcp/Prompt'];
-    public const VERSION = '0.3.0';
+    public const VERSION = '0.4.0';
+    private const INSTRUCTIONS = <<<'TEXT'
+        Projects of the Omega game engine: scenes, prefabs, scripts and other assets.
+        - Find ids first: project_list, then asset_list (compact=true, with type or search), then scene_summary (parent, search or behaviour narrow a big scene).
+        - Entities can be named by uuid, or by name when only one has it. Rotations are Euler degrees, colours [r, g, b, a] from 0 to 1. The camera looks along its +Z: with rotation y 180 it faces -Z.
+        - For more than one change to a scene use scene_edit: one call, saved together or not at all. End with scene_validate.
+        - Every edit answers the new sha256 of the file. Pass it as expectedSha256 in the next one, so that changes the user makes in the editor at the same time are not overwritten; on a conflict read again.
+        - An error says what was wrong with the call. "warnings" in an answer are things that were saved but may not do what you meant.
+        - Scripts are TypeScript; the editor compiles them when it opens the project or presses Play. omega://docs/behaviours lists the built-in behaviours.
+        - A whole project goes in and out through project_export and project_import, which give a shell command to run.
+        TEXT;
 
     public function __construct(
         #[Autowire(service: 'service_container')]
@@ -29,8 +40,10 @@ final class McpServerFactory
 
         return Server::builder()
             ->setServerInfo('omega-mcp', self::VERSION)
+            ->setInstructions(self::INSTRUCTIONS)
             ->setPaginationLimit(200)
             ->setContainer($this->container)
+            ->setReferenceHandler(new ToolAnswers(new ReferenceHandler($this->container)))
             ->setDiscovery($srcDir, self::DISCOVERED, cache: $this->discoveryCache($srcDir))
             ->build();
     }

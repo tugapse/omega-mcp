@@ -83,6 +83,13 @@ final class SceneAndPrefabToolsTest extends WebTestCase
         ]);
         self::assertFalse($inst['result']['isError'] ?? false);
 
+        $placed = $call(24, 'tools/call', ['name' => 'scene_edit', 'arguments' => ['projectId' => 'proj-1', 'sceneAssetId' => $sceneId, 'operations' => [
+            ['op' => 'instantiate_prefab', 'prefabAssetId' => $prefabId, 'name' => 'Crate_3', 'as' => 'crate'],
+            ['op' => 'instantiate_prefab', 'prefabAssetId' => $prefabId, 'name' => 'Crate_4', 'parentEntity' => '$crate'],
+            ['op' => 'delete', 'entity' => '$crate'],
+        ]]]);
+        self::assertCount(2, $placed['result']['structuredContent']['results'][2]['deletedEntityUuids']);
+
         // 4. Validate scene
         $val = $call(5, 'tools/call', [
             'name' => 'scene_validate',
@@ -90,6 +97,29 @@ final class SceneAndPrefabToolsTest extends WebTestCase
         ]);
         $valBody = json_decode($val['result']['content'][0]['text'], true);
         self::assertTrue($valBody['valid']);
+
+        // A refused call says why, and a batch that fails saves nothing.
+        $arguments = ['projectId' => 'proj-1', 'sceneAssetId' => $sceneId];
+        $before = $store->readAssetText('proj-1', $sceneId);
+        $refused = $call(20, 'tools/call', ['name' => 'scene_edit', 'arguments' => [...$arguments, 'operations' => [
+            ['op' => 'create', 'name' => 'Tree'],
+            ['op' => 'delete', 'entity' => 'Nobody'],
+        ]]]);
+        self::assertTrue($refused['result']['isError']);
+        self::assertStringContainsString("Operation 1 (delete): Entity 'Nobody' not found", $refused['result']['content'][0]['text']);
+        self::assertSame($before, $store->readAssetText('proj-1', $sceneId));
+
+        $script = $call(21, 'tools/call', ['name' => 'behaviour_add', 'arguments' => [...$arguments, 'entity' => 'PlayerCube', 'className' => 'Player']]);
+        self::assertStringContainsString('no script file with that name', $script['result']['structuredContent']['warnings'][0]);
+        self::assertStringNotContainsString("\n", $script['result']['content'][0]['text']);
+
+        $part = $call(22, 'tools/call', ['name' => 'scene_summary', 'arguments' => [...$arguments, 'limit' => 2]])['result']['structuredContent'];
+        self::assertSame([5, 2, 2], [$part['foundEntities'], count($part['entities']), $part['nextOffset']]);
+
+        $tools = array_column($call(23, 'tools/list', [])['result']['tools'], 'annotations', 'name');
+        self::assertTrue($tools['scene_summary']['readOnlyHint']);
+        self::assertTrue($tools['project_delete']['destructiveHint']);
+        self::assertNotContains(null, $tools);
 
         // 5. Read omega://docs/behaviours resource
         $docs = $call(6, 'resources/read', ['uri' => 'omega://docs/behaviours']);

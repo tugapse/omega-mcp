@@ -16,8 +16,8 @@ final class SceneDocumentTest extends TestCase
         $scene = SceneDocument::createDefault('Main');
         $json = $scene->toJson();
 
-        self::assertStringContainsString('"meshMaps": {}', $json);
-        self::assertStringContainsString('"textureMaps": {}', $json);
+        self::assertStringContainsString('"meshMaps":{}', $json);
+        self::assertStringContainsString('"textureMaps":{}', $json);
         $summary = $scene->summary();
         self::assertSame(3, $summary['counts']['entities']);
         self::assertSame(2, $summary['counts']['lights']);

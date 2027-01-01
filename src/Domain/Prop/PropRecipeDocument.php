@@ -2,6 +2,8 @@
 
 namespace Omega\Mcp\Domain\Prop;
 
+use Omega\Mcp\Schema\EngineJson;
+
 /**
  * Pure domain model for an Omega Editor .prop recipe document (format: "omega.prop", version: 1).
  */
@@ -17,7 +19,7 @@ final class PropRecipeDocument
     private array $envelope;
 
     /** @param array<string, mixed> $envelope */
-    private function __construct(array $envelope)
+    private function __construct(array $envelope, private readonly EngineJson $json = new EngineJson())
     {
         if (($envelope['format'] ?? null) !== self::FORMAT) {
             throw new \InvalidArgumentException('Invalid .prop document: expected format "omega.prop".');
@@ -78,16 +80,9 @@ final class PropRecipeDocument
 
     public static function fromJson(string $json): self
     {
-        try {
-            $decoded = json_decode($json, true, 128, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw new \InvalidArgumentException('Invalid .prop JSON: '.$e->getMessage(), 0, $e);
-        }
-        if (!is_array($decoded)) {
-            throw new \InvalidArgumentException('.prop document must be a JSON object.');
-        }
+        $reader = new EngineJson();
 
-        return new self($decoded);
+        return new self($reader->decode($json, '.prop'), $reader);
     }
 
     /** @param array<string, mixed> $patch */
@@ -113,7 +108,7 @@ final class PropRecipeDocument
 
     public function toJson(): string
     {
-        return json_encode($this->envelope, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        return $this->json->encode($this->envelope, pretty: true);
     }
 
     /** @return array<string, mixed> */

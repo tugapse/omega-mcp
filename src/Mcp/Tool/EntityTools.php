@@ -3,22 +3,25 @@
 namespace Omega\Mcp\Mcp\Tool;
 
 use Omega\Mcp\Backend\OmegaBackendInterface;
-use Omega\Mcp\Domain\Behaviour\BehaviourFactory;
-use Omega\Mcp\Domain\Scene\EntityFactory;
-use Omega\Mcp\Domain\Scene\PrimitiveMeshFactory;
 use Omega\Mcp\Domain\Scene\SceneDocument;
-use Mcp\Server\Capability\Attribute\McpTool;
+use Omega\Mcp\Domain\Scene\SceneOperations;
+use Omega\Mcp\Mcp\EditsScenes;
+use Omega\Mcp\Mcp\Attribute\DestructiveTool;
+use Omega\Mcp\Mcp\Attribute\EditTool;
+use Omega\Mcp\Mcp\Attribute\ReadTool;
 
 /** MCP tools for inspecting and editing entities inside an Omega .scene. */
 final class EntityTools
 {
+    use EditsScenes;
+
     public function __construct(
         private readonly OmegaBackendInterface $backend,
     ) {
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'entity_get', description: 'Get full details of an entity in a scene by entity UUID or exact name (summarizing large mesh/terrain buffers).')]
+    #[ReadTool(name: 'entity_get', description: 'Get full details of an entity in a scene by entity UUID or exact name, when only one entity has it (summarizing large mesh/terrain buffers).')]
     public function getEntity(string $projectId, string $sceneAssetId, string $entity): array
     {
         $scene = SceneDocument::fromJson($this->backend->readAssetText($projectId, $sceneAssetId));
@@ -33,7 +36,7 @@ final class EntityTools
      * @param array<string, mixed>|null $properties Extra fields for Camera/Light/SceneEntity
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'entity_create', description: 'Create an entity (SceneEntity, Camera, Light, DirectionalLight, PointLight, SpotLight) in a scene.')]
+    #[EditTool(name: 'entity_create', description: 'Create an entity (SceneEntity, Camera, Light, DirectionalLight, PointLight, SpotLight) in a scene.')]
     public function createEntity(
         string $projectId,
         string $sceneAssetId,
@@ -46,19 +49,7 @@ final class EntityTools
         ?array $properties = null,
         ?string $expectedSha256 = null,
     ): array {
-        $scene = SceneDocument::fromJson($this->backend->readAssetText($projectId, $sceneAssetId));
-        $parentTransformUuid = $parentEntity !== null && $parentEntity !== ''
-            ? $scene->getTransformUuidForEntity($parentEntity)
-            : null;
-
-        $entity = EntityFactory::create($className, $name, $position, $rotation, $scale, $parentTransformUuid, $properties ?? []);
-        $scene->addEntity($entity);
-        $saved = $this->backend->writeAssetText($projectId, $sceneAssetId, $scene->toJson(), $expectedSha256);
-
-        return [
-            'sha256' => $saved['sha256'] ?? null,
-            'entity' => $scene->getEntity((string) $entity['uuid']),
-        ];
+        return $this->editScene($projectId, $sceneAssetId, $expectedSha256, static fn (SceneOperations $scene) => $scene->create($name, $className, $parentEntity, $position, $rotation, $scale, $properties));
     }
 
     /**
@@ -68,7 +59,7 @@ final class EntityTools
      * @param array<string, mixed>|null $material Material options: color ([r,g,b,a]), roughness, specularStrength, mainTex, normalTex, shaderType ("lit"|"unlit")
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'entity_create_primitive', description: 'Create a 3D primitive entity (cube, plane, quad, sphere, cylinder, cone, capsule, torus, pin, vase) with MeshRendererBehaviour and optional ColliderBehaviour / RigidBodyBehaviour.')]
+    #[EditTool(name: 'entity_create_primitive', description: 'Create a 3D primitive entity (cube, plane, quad, sphere, cylinder, cone, capsule, torus, pin, vase) with MeshRendererBehaviour and optional ColliderBehaviour / RigidBodyBehaviour.')]
     public function createPrimitive(
         string $projectId,
         string $sceneAssetId,
@@ -83,51 +74,14 @@ final class EntityTools
         ?string $rigidBodyType = null,
         ?string $expectedSha256 = null,
     ): array {
-        $scene = SceneDocument::fromJson($this->backend->readAssetText($projectId, $sceneAssetId));
-        $parentTransformUuid = $parentEntity !== null && $parentEntity !== ''
-            ? $scene->getTransformUuidForEntity($parentEntity)
-            : null;
-
-        $built = PrimitiveMeshFactory::create($primitive);
-        $scene->registerMeshData($built['meshData']);
-
-        $entity = EntityFactory::create(
-            'SceneEntity',
-            $name ?? ucfirst(strtolower($primitive)),
-            $position,
-            $rotation,
-            $scale,
-            $parentTransformUuid,
-        );
-
-        $renderer = BehaviourFactory::create('MeshRendererBehaviour', [
-            'mesh' => $built['mesh'],
-            'shaderType' => $material['shaderType'] ?? 'lit',
-            'material' => $material ?? [],
-        ]);
-        $entity['behaviours'][] = $renderer;
-
-        if ($addCollider || $rigidBodyType !== null) {
-            $entity['behaviours'][] = BehaviourFactory::create('ColliderBehaviour', ['shape' => $built['defaultCollider']]);
-        }
-        if ($rigidBodyType !== null && $rigidBodyType !== '') {
-            $entity['behaviours'][] = BehaviourFactory::create('RigidBodyBehaviour', ['bodyType' => $rigidBodyType]);
-        }
-
-        $scene->addEntity($entity);
-        $saved = $this->backend->writeAssetText($projectId, $sceneAssetId, $scene->toJson(), $expectedSha256);
-
-        return [
-            'sha256' => $saved['sha256'] ?? null,
-            'entity' => $scene->getEntity((string) $entity['uuid']),
-        ];
+        return $this->editScene($projectId, $sceneAssetId, $expectedSha256, static fn (SceneOperations $scene) => $scene->createPrimitive($primitive, $name, $parentEntity, $position, $rotation, $scale, $material, $addCollider, $rigidBodyType));
     }
 
     /**
      * @param array<string, mixed> $updates Fields to update: name, active, show, tag, position, rotation, scale, isMain, fieldOfView, color, range, castShadows, etc.
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'entity_update', description: 'Update an entity transform, flags, or Camera/Light properties.')]
+    #[EditTool(name: 'entity_update', description: 'Update fields of an entity: name, active, show, tag, position, rotation (Euler degrees), scale, and those of a Camera or Light (isMain, fieldOfView, color, range...). Only the fields given change; an unknown one is refused with the list of fields.')]
     public function updateEntity(
         string $projectId,
         string $sceneAssetId,
@@ -135,18 +89,11 @@ final class EntityTools
         array $updates,
         ?string $expectedSha256 = null,
     ): array {
-        $scene = SceneDocument::fromJson($this->backend->readAssetText($projectId, $sceneAssetId));
-        $updated = $scene->updateEntity($entity, $updates);
-        $saved = $this->backend->writeAssetText($projectId, $sceneAssetId, $scene->toJson(), $expectedSha256);
-
-        return [
-            'sha256' => $saved['sha256'] ?? null,
-            'entity' => $updated,
-        ];
+        return $this->editScene($projectId, $sceneAssetId, $expectedSha256, static fn (SceneOperations $scene) => $scene->update($entity, $updates));
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'entity_reparent', description: 'Reparent an entity under another entity (or pass null/empty newParentEntity to move to scene root).')]
+    #[EditTool(name: 'entity_reparent', description: 'Reparent an entity under another entity (or pass null/empty newParentEntity to move to scene root).')]
     public function reparentEntity(
         string $projectId,
         string $sceneAssetId,
@@ -154,18 +101,11 @@ final class EntityTools
         ?string $newParentEntity = null,
         ?string $expectedSha256 = null,
     ): array {
-        $scene = SceneDocument::fromJson($this->backend->readAssetText($projectId, $sceneAssetId));
-        $scene->reparentEntity($entity, $newParentEntity);
-        $saved = $this->backend->writeAssetText($projectId, $sceneAssetId, $scene->toJson(), $expectedSha256);
-
-        return [
-            'sha256' => $saved['sha256'] ?? null,
-            'entity' => $scene->getEntity($entity),
-        ];
+        return $this->editScene($projectId, $sceneAssetId, $expectedSha256, static fn (SceneOperations $scene) => $scene->reparent($entity, $newParentEntity));
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'entity_duplicate', description: 'Duplicate an entity and its descendant subtree with fresh UUIDs.')]
+    #[EditTool(name: 'entity_duplicate', description: 'Duplicate an entity and its descendant subtree with fresh UUIDs.')]
     public function duplicateEntity(
         string $projectId,
         string $sceneAssetId,
@@ -173,18 +113,11 @@ final class EntityTools
         ?string $newName = null,
         ?string $expectedSha256 = null,
     ): array {
-        $scene = SceneDocument::fromJson($this->backend->readAssetText($projectId, $sceneAssetId));
-        $clone = $scene->duplicateEntity($entity, $newName);
-        $saved = $this->backend->writeAssetText($projectId, $sceneAssetId, $scene->toJson(), $expectedSha256);
-
-        return [
-            'sha256' => $saved['sha256'] ?? null,
-            'entity' => $clone,
-        ];
+        return $this->editScene($projectId, $sceneAssetId, $expectedSha256, static fn (SceneOperations $scene) => $scene->duplicate($entity, $newName));
     }
 
     /** @return array<string, mixed> */
-    #[McpTool(name: 'entity_delete', description: 'Delete an entity (and its descendants by default) from a scene, pruning orphaned meshMaps.')]
+    #[DestructiveTool(name: 'entity_delete', description: 'Delete an entity from a scene, with its descendants. With includeDescendants=false its children stay, under its parent, with their local transforms unchanged.')]
     public function deleteEntity(
         string $projectId,
         string $sceneAssetId,
@@ -192,13 +125,6 @@ final class EntityTools
         bool $includeDescendants = true,
         ?string $expectedSha256 = null,
     ): array {
-        $scene = SceneDocument::fromJson($this->backend->readAssetText($projectId, $sceneAssetId));
-        $deletedUuids = $scene->deleteEntity($entity, $includeDescendants);
-        $saved = $this->backend->writeAssetText($projectId, $sceneAssetId, $scene->toJson(), $expectedSha256);
-
-        return [
-            'sha256' => $saved['sha256'] ?? null,
-            'deletedEntityUuids' => $deletedUuids,
-        ];
+        return $this->editScene($projectId, $sceneAssetId, $expectedSha256, static fn (SceneOperations $scene) => $scene->delete($entity, $includeDescendants));
     }
 }
